@@ -1,0 +1,29 @@
+[project]
+name = "rfem6-mcp"
+version = "0.1.0"
+description = "Read-only MCP server for the Dlubal RFEM 6 model open on this machine, through the Dlubal gRPC API."
+readme = "README.md"
+license = { text = "LGPL-3.0-or-later" }
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=2.2,<3",
+    # Keep the minor version equal to the RFEM release (2.16.x <-> RFEM 6.16).
+    "dlubal.api>=2.16,<2.17",
+]
+
+[project.scripts]
+rfem6-mcp = "rfem6_mcp.server:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rfem6_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
