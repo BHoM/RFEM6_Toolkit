@@ -25,10 +25,10 @@ Every RFEM read counts against your Dlubal API request quota, so each tool reads
 
 ## Requirements
 
-- Windows, RFEM 6.16 with its API server running (default port 9000).
+- Windows, RFEM 6.15 with its API server running (default port 9000).
 - A Dlubal API key in `%LocalAppData%\Dlubal\api\config.ini` (`[api_keys]`, entry `default`). The BHoM RFEM6 adapter uses the same file.
 - [uv](https://docs.astral.sh/uv/). Python is installed by uv.
-- `dlubal.api` must match the RFEM minor version (2.16.x for RFEM 6.16). Change the pin in `pyproject.toml` when RFEM is updated.
+- `dlubal.api` must match the RFEM minor version (2.15.x for RFEM 6.15, as the BHoM RFEM6 adapter uses). Change the pin in `pyproject.toml` when RFEM is updated; the client warns on stderr when the versions differ.
 
 ## Install
 

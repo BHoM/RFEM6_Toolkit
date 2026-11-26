@@ -141,7 +141,7 @@ def test_count_objects_one_request():
 def test_model_info_keeps_going_when_one_part_fails():
     _, ro = app(fail={"get_model_list"})
     out = queries.model_info(ro)
-    assert out["application"]["name"] == "RFEM 6.16"
+    assert out["application"]["name"] == "RFEM 6.15"
     assert out["model"] == {"model_name": "Frame", "model_path": "C:/models/Frame.rf6"}
     assert out["has_results"] is True
     assert out["api_subscription"] == {"plan": "Pro", "requests_used": 12, "requests_limit": 1000}

@@ -75,7 +75,7 @@ class FakeApp:
 
     def get_application_info(self):
         self._record("get_application_info")
-        return SimpleNamespace(name="RFEM 6.16", version="6.16.0001", full_version="6.16.0001.123", language_name="English")
+        return SimpleNamespace(name="RFEM 6.15", version="6.15.0001", full_version="6.15.0001.123", language_name="English")
 
     def get_model_main_parameters(self):
         self._record("get_model_main_parameters")
