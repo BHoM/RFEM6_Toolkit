@@ -250,6 +250,16 @@ namespace BH.Adapter.RFEM6
                 return SectionFromProfile(profile, sectionMaterial, displayName);
             }
 
+            if (EngineQuery.TryParseRfemFlatSectionName(rfemSectionName, out double flatWidth, out double flatThickness))
+            {
+                // RFEM FLAT is breadth/thickness. BHoM RectangleProfile is (height, width), and the flat's thin direction is its height.
+                IProfile flatProfile = BH.Engine.Spatial.Create.RectangleProfile(flatThickness, flatWidth);
+                if (flatProfile == null)
+                    return null;
+
+                return SectionFromProfile(flatProfile, sectionMaterial, displayName);
+            }
+
             if (!EngineQuery.TryParseParametricRfemSectionName(
                     rfemSectionName,
                     out double rectWidth,

@@ -40,6 +40,12 @@ namespace RFEM_Toolkit_Test.Elements
         [TestCase("HEM 280", "HE280M")]
         [TestCase("HEA 200", "HE200A")]
         [TestCase("HE 800 B", "HE800B")]
+        [TestCase("L 80x80x10", "L80X80X10")]
+        [TestCase("L 80x80x10.0", "L80X80X10")]
+        [TestCase("SHS 180x8", "SHS180X180X8")]
+        [TestCase("SHS180x180x8.0", "SHS180X180X8")]
+        [TestCase("SHS 180x180x8.0", "SHS180X180X8")]
+        [TestCase("CHS 42.4x3.2", "CHS424X32")]
         public void RfemSectionLibraryLookupKey_MapsEuropeanProfiles(string rfemName, string expectedKey)
         {
             string key = BH.Engine.Adapters.RFEM6.Query.RfemSectionLibraryLookupKey(rfemName);
@@ -231,6 +237,34 @@ namespace RFEM_Toolkit_Test.Elements
             Assert.AreEqual(0.0097, flange, 1e-9);
             Assert.AreEqual(0.0102, root, 1e-9);
             Assert.AreEqual(0, toe, 1e-9);
+        }
+
+        [Test]
+        public void FlatSection_BecomesRectangleProfile()
+        {
+            Steel material = new Steel { Name = "S355" };
+            ISectionProperty section = BH.Adapter.RFEM6.Convert.TryCreateSectionFromParametricRfemName("FLAT 90/5/H", material);
+
+            Assert.IsNotNull(section);
+            Assert.AreEqual("FLAT 90/5/H", section.Name);
+            RectangleProfile profile = (section as IGeometricalSection)?.SectionProfile as RectangleProfile;
+            Assert.IsNotNull(profile);
+            Assert.AreEqual(0.09, profile.Width, 1e-9);
+            Assert.AreEqual(0.005, profile.Height, 1e-9);
+        }
+
+        [Test]
+        public void ShsShorthand_MatchesLibrarySection()
+        {
+            string rfemKey = BH.Engine.Adapters.RFEM6.Query.RfemSectionLibraryLookupKey("SHS 180x8");
+            ISectionProperty section = BH.Engine.Library.Query.Library("Structure\\SectionProperties")
+                .OfType<ISectionProperty>()
+                .FirstOrDefault(librarySection =>
+                    BH.Engine.Adapters.RFEM6.Query.RfemSectionLibraryLookupKey(librarySection.Name) == rfemKey);
+
+            Assert.IsNotNull(section);
+            Assert.IsTrue(section.Name.IndexOf("180", StringComparison.Ordinal) >= 0);
+            Assert.IsFalse(section is ExplicitSection);
         }
 
         [Test]

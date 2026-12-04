@@ -44,6 +44,16 @@ namespace BH.Engine.Adapters.RFEM6
             @"^HE(?<size>\d+(?:\.\d+)?)(?<variant>[A-Z]{1,2})$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+        // A trailing ".0" is how the BHoM steel datasets write a whole millimetre (L 80x80x10.0). It is not a different size.
+        private static readonly Regex InsignificantDecimal = new Regex(
+            @"(\d+)\.0+(?!\d)",
+            RegexOptions.CultureInvariant);
+
+        // RFEM writes a square hollow section as SHS 180x8. The BHoM library repeats the outer size: SHS180x180x8.0.
+        private static readonly Regex SquareHollowShorthand = new Regex(
+            @"^SHS\s+(?<size>\d+(?:\.\d+)?)\s*[xX/]\s*(?<thickness>\d+(?:\.\d+)?)\s*$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
         /***************************************************/
         /**** Public Methods                            ****/
         /***************************************************/
@@ -56,7 +66,12 @@ namespace BH.Engine.Adapters.RFEM6
             if (string.IsNullOrWhiteSpace(rfemSectionName))
                 return string.Empty;
 
-            string compact = CompactAlphanumeric.Replace(RfemNameStem(rfemSectionName), string.Empty);
+            string stem = StripInsignificantDecimals(RfemNameStem(rfemSectionName));
+            Match squareHollow = SquareHollowShorthand.Match(stem);
+            if (squareHollow.Success)
+                stem = $"SHS {squareHollow.Groups["size"].Value}x{squareHollow.Groups["size"].Value}x{squareHollow.Groups["thickness"].Value}";
+
+            string compact = CompactAlphanumeric.Replace(stem, string.Empty);
             if (string.IsNullOrEmpty(compact))
                 return string.Empty;
 
@@ -82,6 +97,11 @@ namespace BH.Engine.Adapters.RFEM6
         private static string RfemNameStem(string rfemName)
         {
             return rfemName.Split('|')[0].Trim();
+        }
+
+        private static string StripInsignificantDecimals(string name)
+        {
+            return InsignificantDecimal.Replace(name, "$1");
         }
 
         /***************************************************/

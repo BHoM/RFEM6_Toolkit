@@ -499,8 +499,11 @@ namespace BH.Adapter.RFEM6
                     case StructureCore.Member member when member.No <= 0:
                         issues.Add("Member has No=0.");
                         break;
-                    case StructureCore.Member member when member.Line <= 0 || member.CrossSectionStart <= 0 || member.CrossSectionEnd <= 0:
-                        issues.Add($"Member No={member.No} has Line={member.Line}, CrossSectionStart={member.CrossSectionStart} and CrossSectionEnd={member.CrossSectionEnd}; line and both section ends must be > 0.");
+                    case StructureCore.Member member when member.Line <= 0:
+                        issues.Add($"Member No={member.No} has Line={member.Line}; the line must be > 0.");
+                        break;
+                    case StructureCore.Member member when member.Type != StructureCore.Member.Types.Type.Rigid && (member.CrossSectionStart <= 0 || member.CrossSectionEnd <= 0):
+                        issues.Add($"Member No={member.No} has CrossSectionStart={member.CrossSectionStart} and CrossSectionEnd={member.CrossSectionEnd}; both section ends must be > 0.");
                         break;
                 }
             }

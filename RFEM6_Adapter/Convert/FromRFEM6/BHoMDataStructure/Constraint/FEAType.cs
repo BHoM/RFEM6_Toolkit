@@ -41,6 +41,7 @@ namespace BH.Adapter.RFEM6
             switch (memeberType)
             {
                 case StructureCore.Member.Types.Type.Truss:
+                case StructureCore.Member.Types.Type.TrussOnlyN:
                     return BarFEAType.Axial;
 
                 case StructureCore.Member.Types.Type.Compression:

@@ -63,6 +63,13 @@ namespace BH.Adapter.RFEM6
             ISectionProperty cloned = ((IBHoMObject)result).DeepClone() as ISectionProperty;
             cloned.Material = sectionMaterials;
             cloned.SetRFEM6ID(rfSection.No);
+
+            // The library object carries the dataset name (SHS180x180x8.0, L 80x80x10.0). Keep the RFEM designation
+            // so a pull, push and pull still reports SHS 180x8 and L 80x80x10. The profile and section properties stay the library values.
+            string rfemStem = rfSection.Name?.Split('|')[0].Trim();
+            if (!string.IsNullOrWhiteSpace(rfemStem))
+                cloned.Name = rfemStem;
+
             return cloned;
         }
     }

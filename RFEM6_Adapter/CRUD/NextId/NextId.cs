@@ -39,10 +39,31 @@ namespace BH.Adapter.RFEM6
         /**** Adapter overload method                   ****/
         /***************************************************/
 
-        // Called by the base Push before each Create. The first call for a type group (refresh) reads the first free
-        // number from the model snapshot and the create queue, later calls increment it. The Create methods keep the
-        // assigned number unless the object is matched to an existing RFEM object or the number is taken.
-        // Loads and load cases return null: load numbers are only unique within a load case and load cases keep their BHoM Number.
+        // The base Push calls this before each Create and writes the result onto every object, replacing an id that
+        // was read from RFEM. Keep a number the object already has when that number is free, and only allocate a new
+        // one for objects that have none or whose number is already taken.
+        protected override void AssignNextFreeId<T>(IEnumerable<T> objects)
+        {
+            HashSet<int> used = UsedRfemNumbers(typeof(T));
+            if (used == null)
+            {
+                base.AssignNextFreeId(objects);
+                return;
+            }
+
+            foreach (T bhomObject in objects)
+            {
+                if (bhomObject == null)
+                    continue;
+
+                bhomObject.SetRFEM6ID(ClaimNumber(bhomObject.GetRFEM6ID(), used));
+            }
+        }
+
+        // Called by the base Push before each Create when this adapter does not keep the existing number.
+        // The first call for a type group (refresh) reads the first free number from the model snapshot and the
+        // create queue, later calls increment it. Loads and load cases return null: load numbers are only unique
+        // within a load case and load cases keep their BHoM Number.
         protected override object NextFreeId(Type objectType, bool refresh = false)
         {
             int index;

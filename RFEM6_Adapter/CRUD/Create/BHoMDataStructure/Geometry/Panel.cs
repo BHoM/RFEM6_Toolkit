@@ -35,25 +35,32 @@ namespace BH.Adapter.RFEM6
             List<StructureCore.Surface> surfaces = new List<StructureCore.Surface>();
             Dictionary<string, int> existingSurfaces = ExistingByBoundary(GetObjectList(new StructureCore.Surface()), s => s.No, s => s.BoundaryLines);
 
+            bool success = true;
+            int withoutProperty = 0;
             foreach (Panel bhPanel in bhPanels)
             {
+                int surfaceNo = bhPanel.GetRFEM6ID();
+                string panelLabel = surfaceNo > 0 ? $"Panel {bhPanel.BHoM_Guid} (RFEM surface {surfaceNo})" : $"Panel {bhPanel.BHoM_Guid}";
+
                 if (bhPanel.Property == null)
                 {
-                    BH.Engine.Base.Compute.RecordError($"Panel {bhPanel.BHoM_Guid} has no surface property, so it cannot be pushed to RFEM6.");
-                    return false;
+                    withoutProperty++;
+                    continue;
                 }
 
                 if (bhPanel.Property.GetRFEM6ID() <= 0)
                 {
-                    BH.Engine.Base.Compute.RecordError($"The surface property '{bhPanel.Property.Name}' of panel {bhPanel.BHoM_Guid} was not created in RFEM6, so the panel cannot be pushed.");
-                    return false;
+                    BH.Engine.Base.Compute.RecordError($"The surface property '{bhPanel.Property.Name}' of {panelLabel} was not created in RFEM6, so that panel was not pushed.");
+                    success = false;
+                    continue;
                 }
 
                 List<int> boundary = bhPanel.ExternalEdges.SelectMany(e => RFEM6EdgeLines.BoundaryLineNumbers(e)).Distinct().ToList();
                 if (boundary.Count == 0 || boundary.Any(n => n <= 0))
                 {
-                    BH.Engine.Base.Compute.RecordError($"Panel {bhPanel.BHoM_Guid} has no valid external boundary lines. Check that its edges are Line, Polyline, Arc or Circle and were created in RFEM6.");
-                    return false;
+                    BH.Engine.Base.Compute.RecordError($"{panelLabel} has no valid external boundary lines. Check that its edges are Line, Polyline, Arc or Circle and were created in RFEM6.");
+                    success = false;
+                    continue;
                 }
 
                 if (existingSurfaces.TryGetValue(BoundaryKey(boundary), out int existingNo))
@@ -63,14 +70,17 @@ namespace BH.Adapter.RFEM6
                     continue;
                 }
 
-                int surfaceNo = ClaimNumber(bhPanel.GetRFEM6ID(), usedNumbers);
+                surfaceNo = ClaimNumber(surfaceNo, usedNumbers);
                 bhPanel.SetRFEM6ID(surfaceNo);
                 LinkOpeningsToSurface(bhPanel.Openings, surfaceNo);
                 surfaces.Add(bhPanel.ToRFEM6());
             }
 
+            if (withoutProperty > 0)
+                BH.Engine.Base.Compute.RecordWarning($"{withoutProperty} panel(s) have no surface property, so they were not pushed. The other panels are still pushed.");
+
             CreateObjectList(surfaces);
-            return true;
+            return success;
         }
 
         // Numbers of existing RFEM objects keyed by their set of boundary lines, so a push does not create a second object on the same lines.

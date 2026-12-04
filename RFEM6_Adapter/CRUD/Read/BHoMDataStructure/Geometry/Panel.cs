@@ -37,16 +37,22 @@ namespace BH.Adapter.RFEM6
             List<(Opening, List<int>)> openings = ReadOpeningsWithSurfaces();
 
             List<Panel> panels = new List<Panel>();
+            int withoutThickness = 0;
             foreach (StructureCore.Surface rfSurface in GetObjectList(new StructureCore.Surface()).Where(s => s.No > 0))
             {
                 if (rfSurface.Type != StructureCore.Surface.Types.Type.Standard || rfSurface.Geometry != StructureCore.Surface.Types.Geometry.Plane)
                     BH.Engine.Base.Compute.RecordWarning($"Surface {rfSurface.No} is a {rfSurface.Geometry} {rfSurface.Type} surface. It is read as a plane panel with its boundary lines and thickness only.");
 
                 properties.TryGetValue(rfSurface.Thickness, out ISurfaceProperty property);
+                if (property == null)
+                    withoutThickness++;
                 List<Opening> surfaceOpenings = openings.Where(o => o.Item2.Contains(rfSurface.No)).Select(o => o.Item1).ToList();
 
                 panels.Add(rfSurface.FromRFEM(edges, property, surfaceOpenings));
             }
+
+            if (withoutThickness > 0)
+                BH.Engine.Base.Compute.RecordWarning($"{withoutThickness} surface(s) have no thickness, so those panels have no surface property and are skipped on push.");
 
             return panels;
         }

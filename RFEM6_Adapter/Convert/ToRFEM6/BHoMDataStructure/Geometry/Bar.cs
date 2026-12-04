@@ -26,10 +26,13 @@ using System.Text;
 
 using BH.oM.Adapter;
 using BH.oM.Base;
+using BH.oM.Geometry;
 using BH.oM.Structure.Elements;
 using BH.Engine.Adapter;
 using BH.Engine.Base;
+using BH.Engine.Geometry;
 
+using BH.oM.Adapters.RFEM6.Fragments;
 using BH.oM.Adapters.RFEM6.IntermediateDatastructure.Geometry;
 using BH.Engine.Adapters.RFEM6;
 using StructureCore = Dlubal.Api.Rfem.StructureCore;
@@ -40,16 +43,26 @@ namespace BH.Adapter.RFEM6
     {
         public static StructureCore.Member ToRFEM6(this Bar bar)
         {
+            RFEMMemberData memberData = bar.FindFragment<RFEMMemberData>();
+            int sectionNo = bar.SectionProperty?.GetRFEM6ID() ?? 0;
+            bool isRigid = bar.SectionProperty == null || memberData?.MemberType == "Rigid";
             StructureCore.Member rfMember = new StructureCore.Member()
             {
                 No = bar.GetRFEM6ID(),
-                Type = bar.FEAType.ToRFEM6(),
-                Line = bar.FindFragment<RFEMLine>().GetRFEM6ID(),
-                CrossSectionStart = bar.SectionProperty.GetRFEM6ID(),
-                CrossSectionEnd = bar.SectionProperty.GetRFEM6ID(),
+                Type = isRigid
+                    ? StructureCore.Member.Types.Type.Rigid
+                    : bar.FEAType.ToRFEM6(),
+                Line = bar.FindFragment<RFEMLine>()?.GetRFEM6ID() ?? 0,
             };
 
-            ApplyMemberRotationFromBar(rfMember, bar);
+            if (sectionNo > 0)
+            {
+                rfMember.CrossSectionStart = sectionNo;
+                rfMember.CrossSectionEnd = sectionNo;
+            }
+
+            ApplyMemberRotationFromBar(rfMember, bar, memberData);
+            ApplyNodesOnMember(rfMember, bar, memberData);
 
             string comment = bar.ToRFEM6Comment();
             if (comment != null)
@@ -58,8 +71,17 @@ namespace BH.Adapter.RFEM6
             return rfMember;
         }
 
-        private static void ApplyMemberRotationFromBar(StructureCore.Member rfMember, Bar bar)
+        private static void ApplyMemberRotationFromBar(StructureCore.Member rfMember, Bar bar, RFEMMemberData memberData)
         {
+            int helpNodeNo = memberData?.RotationHelpNode?.GetRFEM6ID() ?? 0;
+            if (helpNodeNo > 0)
+            {
+                rfMember.RotationHelpNode = helpNodeNo;
+                rfMember.RotationSpecificationType = StructureCore.Member.Types.RotationSpecificationType.ToNode;
+                rfMember.IsRotated = true;
+                return;
+            }
+
             // BHoM OrientationAngle and RFEM member rotation_angle are both radians.
             double rotationAngleRadians = bar.OrientationAngle;
             rfMember.RotationAngle = rotationAngleRadians;
@@ -68,6 +90,54 @@ namespace BH.Adapter.RFEM6
             rfMember.IsRotated = isRotated;
             if (isRotated)
                 rfMember.RotationSpecificationType = StructureCore.Member.Types.RotationSpecificationType.ByAngle;
+        }
+
+        // Puts the nodes back on the member table. They stay off the line, so the bar is not split into extra members.
+        private static void ApplyNodesOnMember(StructureCore.Member rfMember, Bar bar, RFEMMemberData memberData)
+        {
+            if (memberData?.NodesOnMember == null || memberData.NodesOnMember.Count == 0)
+                return;
+            if (bar.Start?.Position == null || bar.End?.Position == null)
+                return;
+
+            Vector axis = bar.End.Position - bar.Start.Position;
+            double lengthSquared = axis == null ? 0 : axis.SquareLength();
+
+            // A new member leaves this table unset. Creating the rows without it throws.
+            StructureCore.Member.Types.NodesOnMemberAssignmentTable assignment = new StructureCore.Member.Types.NodesOnMemberAssignmentTable();
+            int rowNo = 1;
+            foreach (Node node in memberData.NodesOnMember)
+            {
+                int nodeNo = node?.GetRFEM6ID() ?? 0;
+                if (nodeNo <= 0 || node.Position == null)
+                    continue;
+
+                double fromStart = 0;
+                if (lengthSquared > BH.oM.Geometry.Tolerance.Distance * BH.oM.Geometry.Tolerance.Distance)
+                {
+                    Vector toNode = node.Position - bar.Start.Position;
+                    fromStart = toNode.DotProduct(axis) / lengthSquared;
+                    if (fromStart < 0)
+                        fromStart = 0;
+                    if (fromStart > 1)
+                        fromStart = 1;
+                }
+
+                assignment.Rows.Add(new StructureCore.Member.Types.NodesOnMemberAssignmentRow
+                {
+                    No = rowNo++,
+                    Node = nodeNo,
+                    Reference = StructureCore.Member.Types.NodesOnMemberAssignmentRow.Types.Reference.L,
+                    FromStart = fromStart,
+                    FromEnd = 1 - fromStart,
+                });
+            }
+
+            if (assignment.Rows.Count == 0)
+                return;
+
+            rfMember.NodesOnMemberDefinitionType = StructureCore.Member.Types.NodesOnMemberDefinitionType.Table;
+            rfMember.NodesOnMemberAssignment = assignment;
         }
 
     }

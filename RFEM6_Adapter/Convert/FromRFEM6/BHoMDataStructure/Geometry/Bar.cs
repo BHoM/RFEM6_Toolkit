@@ -22,24 +22,42 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 
 using BH.oM.Adapter;
+using BH.oM.Geometry;
 using BH.oM.Structure.Elements;
 using BH.oM.Structure.SectionProperties;
 using BH.Engine.Adapter;
+using BH.Engine.Geometry;
+using BH.Engine.Spatial;
 using BH.oM.Adapters.RFEM6;
-using BH.oM.Structure.MaterialFragments;
-using BH.Engine.Adapters.RFEM6;
+using BH.oM.Adapters.RFEM6.Fragments;
+using BH.oM.Adapters.RFEM6.IntermediateDatastructure.Geometry;
 using StructureCore = Dlubal.Api.Rfem.StructureCore;
 
 namespace BH.Adapter.RFEM6
 {
     public static partial class Convert
     {
-        public static Bar FromRFEM(this StructureCore.Member member, Node node0, Node node1, ISectionProperty section)
+        public static Bar FromRFEM(this StructureCore.Member member, Node node0, Node node1, ISectionProperty section, Dictionary<int, Node> nodes, StructureCore.Line line)
         {
-
+            double orientationAngle = member.RotationAngle;
+            Node helpNode = null;
+            if (member.RotationSpecificationType == StructureCore.Member.Types.RotationSpecificationType.ToNode
+                && member.RotationHelpNode > 0
+                && nodes != null
+                && nodes.TryGetValue(member.RotationHelpNode, out helpNode)
+                && helpNode != null)
+            {
+                // RFEM points the member's local z-axis at the help node. BHoM stores that same normal as OrientationAngle.
+                double helpAngle = OrientationFromHelpNode(node0, node1, helpNode);
+                if (!double.IsNaN(helpAngle))
+                    orientationAngle = helpAngle;
+            }
+            else
+            {
+                helpNode = null;
+            }
 
             Bar bar = new Bar
             {
@@ -48,12 +66,72 @@ namespace BH.Adapter.RFEM6
                 SectionProperty = section,
                 Name = !string.IsNullOrWhiteSpace(member.Comment) ? member.Comment : "member nr." + member.No,
                 FEAType = member.Type.FromRFEM(),
-                // BHoM OrientationAngle and RFEM member rotation_angle are both radians.
-                OrientationAngle = member.RotationAngle,
+                OrientationAngle = orientationAngle,
             };
+
+            List<Node> nodesOnMember = NodesAlongMember(member, nodes);
+            if (member.Type == StructureCore.Member.Types.Type.Rigid || helpNode != null || nodesOnMember.Count > 0)
+            {
+                bar.Fragments.Add(new RFEMMemberData
+                {
+                    MemberType = member.Type == StructureCore.Member.Types.Type.Rigid ? "Rigid" : "",
+                    RotationHelpNode = helpNode,
+                    NodesOnMember = nodesOnMember,
+                });
+            }
+
+            if (line != null && line.Type == StructureCore.Line.Types.Type.Polyline && line.DefinitionNodes.Count > 2 && nodes != null)
+            {
+                RFEMLine memberLine = FromRFEM(line, nodes);
+                if (memberLine != null)
+                {
+                    memberLine.SetRFEM6ID(line.No);
+                    bar.Fragments.Add(memberLine);
+                }
+            }
 
             bar.SetRFEM6ID(member.No);
             return bar;
+        }
+
+        // Nodes RFEM lists in the member's nodes-on-member table. The member's own ends are already the bar ends.
+        private static List<Node> NodesAlongMember(StructureCore.Member member, Dictionary<int, Node> nodes)
+        {
+            List<Node> alongMember = new List<Node>();
+            if (member.NodesOnMemberAssignment == null || nodes == null)
+                return alongMember;
+
+            foreach (StructureCore.Member.Types.NodesOnMemberAssignmentRow row in member.NodesOnMemberAssignment.Rows.OrderBy(row => row.FromStart))
+            {
+                if (row.Node <= 0 || row.Node == member.NodeStart || row.Node == member.NodeEnd)
+                    continue;
+                if (alongMember.Any(existing => existing.GetRFEM6ID() == row.Node))
+                    continue;
+                if (nodes.TryGetValue(row.Node, out Node node) && node != null)
+                    alongMember.Add(node);
+            }
+
+            return alongMember;
+        }
+
+        // Project the help node onto the section plane and measure it the same way BHoM measures a bar normal.
+        private static double OrientationFromHelpNode(Node start, Node end, Node help)
+        {
+            if (start?.Position == null || end?.Position == null || help?.Position == null)
+                return double.NaN;
+
+            Line centreline = new Line { Start = start.Position, End = end.Position };
+            Vector axis = centreline.End - centreline.Start;
+            double lengthSquared = axis.SquareLength();
+            if (lengthSquared <= BH.oM.Geometry.Tolerance.Distance * BH.oM.Geometry.Tolerance.Distance)
+                return double.NaN;
+
+            Vector toHelp = help.Position - centreline.Start;
+            Vector normal = toHelp - axis * (toHelp.DotProduct(axis) / lengthSquared);
+            if (normal.Length() <= BH.oM.Geometry.Tolerance.Distance)
+                return double.NaN;
+
+            return normal.OrientationAngleLinear(centreline);
         }
     }
 }

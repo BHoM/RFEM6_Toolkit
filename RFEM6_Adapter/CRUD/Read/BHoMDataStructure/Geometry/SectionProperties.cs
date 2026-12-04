@@ -94,7 +94,8 @@ namespace BH.Adapter.RFEM6
         private static IMaterialFragment GuessSectionMaterial(StructureCore.CrossSection section, IEnumerable<IMaterialFragment> materials)
         {
             bool isSteelSection = section.Type == StructureCore.CrossSection.Types.Type.StandardizedSteel
-                || section.Type == StructureCore.CrossSection.Types.Type.ParametricThinWalled;
+                || section.Type == StructureCore.CrossSection.Types.Type.ParametricThinWalled
+                || section.Type == StructureCore.CrossSection.Types.Type.ParametricBars;
 
             IMaterialFragment guess = isSteelSection
                 ? materials.FirstOrDefault(m => m is Steel)

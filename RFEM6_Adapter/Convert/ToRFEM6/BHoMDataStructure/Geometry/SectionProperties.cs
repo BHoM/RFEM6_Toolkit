@@ -22,6 +22,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 
 using BH.oM.Base;
@@ -76,6 +77,11 @@ namespace BH.Adapter.RFEM6
 
             if (bhSection.Material is BH.oM.Structure.MaterialFragments.Steel && IsStandardSteelSection(bhSection))
                 return CatalogueSteelSectionName(bhSection);
+
+            // FLAT 90/5/H is already the RFEM name. Keep it so the push finds the section that was pulled.
+            string flatName = bhSection.Name?.Split('|')[0].Trim();
+            if (BH.Engine.Adapters.RFEM6.Query.TryParseRfemFlatSectionName(flatName, out _, out _))
+                return flatName;
 
             string profileRfemName = RfemProfileSectionName(bhSection);
             if (!string.IsNullOrWhiteSpace(profileRfemName))
@@ -203,6 +209,9 @@ namespace BH.Adapter.RFEM6
                 || sectionName.StartsWith("CIRCLE_M1 ", StringComparison.Ordinal))
                 return true;
 
+            if (BH.Engine.Adapters.RFEM6.Query.TryParseRfemFlatSectionName(sectionName, out _, out _))
+                return true;
+
             if (sectionName.StartsWith("I ", StringComparison.OrdinalIgnoreCase)
                 && BH.Engine.Adapters.RFEM6.Query.TryParseRfemISectionName(
                     sectionName,
@@ -259,7 +268,9 @@ namespace BH.Adapter.RFEM6
             if (!string.IsNullOrWhiteSpace(parametric))
                 return parametric;
 
-            object description = BH.Engine.Base.Query.PropertyValue(bhSection, "Description");
+            object description = bhSection.GetType().GetProperty("Description") == null
+                ? null
+                : BH.Engine.Base.Query.PropertyValue(bhSection, "Description");
             if (description != null && !string.IsNullOrWhiteSpace(description.ToString()))
                 return description.ToString().Trim();
 
@@ -291,16 +302,11 @@ namespace BH.Adapter.RFEM6
             }
         }
 
-        // BHoM ConcreteSection and similar types store dimensions on SectionProfile; GenericSection uses Profile.
+        // Geometrical sections store dimensions on SectionProfile. Reading that property directly avoids a warning for types that do not have it.
         private static IEnumerable<IBHoMObject> SectionProfiles(IBHoMObject section)
         {
-            object sectionProfile = BH.Engine.Base.Query.PropertyValue(section, "SectionProfile");
-            if (sectionProfile is IBHoMObject concreteProfile)
-                yield return concreteProfile;
-
-            object profile = BH.Engine.Base.Query.PropertyValue(section, "Profile");
-            if (profile is IBHoMObject genericProfile && genericProfile != sectionProfile)
-                yield return genericProfile;
+            if (section is IGeometricalSection geometrical && geometrical.SectionProfile is IBHoMObject profile)
+                yield return profile;
         }
 
         private static string SectionProfileTypeName(ISectionProperty section)
@@ -314,6 +320,9 @@ namespace BH.Adapter.RFEM6
 
         private static double? PropertyLength(IBHoMObject obj, string propertyName)
         {
+            if (obj?.GetType().GetProperty(propertyName) == null)
+                return null;
+
             object value = BH.Engine.Base.Query.PropertyValue(obj, propertyName);
             if (value is double d)
                 return d;
