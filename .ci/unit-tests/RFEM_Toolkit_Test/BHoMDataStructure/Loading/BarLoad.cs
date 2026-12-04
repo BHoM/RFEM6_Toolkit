@@ -19,6 +19,10 @@
  * You should have received a copy of the GNU Lesser General Public License     
  * along with this code. If not, see <https://www.gnu.org/licenses/lgpl-3.0.html>.      
  */
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
 using BH.Adapter.RFEM6;
 using BH.Engine.Base;
 using BH.oM.Data.Requests;
@@ -28,7 +32,6 @@ using BH.oM.Structure.SectionProperties;
 using BH.oM.Geometry;
 using BH.oM.Structure.Elements;
 using BH.oM.Structure.Loads;
-using Dlubal.WS.Rfem6.Model;
 using BH.Engine.Geometry;
 using System.Security.Permissions;
 
@@ -116,11 +119,11 @@ namespace RFEM_Toolkit_Test.Elements
 
 
 
-        //[TearDown]
-        //public void TearDown()
-        //{
-        //    adapter.Wipeout();
-        //}
+        [TearDown]
+        public void TearDown()
+        {
+            RFEM6TestCleanup.WipeModel(adapter);
+        }
 
         [SetUp]
         public void EveryTimeSetUp()
@@ -195,7 +198,7 @@ namespace RFEM_Toolkit_Test.Elements
             barLoad17 = BH.Engine.Structure.Create.BarUniformlyDistributedLoad(loadCase, barGroup2, null, Vector.ZAxis * 100, LoadAxis.Local, false);
             axisAlMoments = new List<BarUniformlyDistributedLoad>() { barLoad9, barLoad10, barLoad11, barLoad12, barLoad13, barLoad14, barLoad15, barLoad16, barLoad17 };
 
-            //// Reversed - Forces
+            // / Reversed - Forces
             // Forces
             barLoad18 = BH.Engine.Structure.Create.BarUniformlyDistributedLoad(loadCase, barGroup0, Vector.XAxis.Reverse() * 100, null, LoadAxis.Global, false);
             barLoad19 = BH.Engine.Structure.Create.BarUniformlyDistributedLoad(loadCase, barGroup0, Vector.XAxis.Reverse() * 100, null, LoadAxis.Global, true);
@@ -209,7 +212,7 @@ namespace RFEM_Toolkit_Test.Elements
 
             revAxisAlForces = new List<BarUniformlyDistributedLoad>() { barLoad18, barLoad19, barLoad20, barLoad21, barLoad22, barLoad23, barLoad24, barLoad25, barLoad26 };
 
-            //// Reversed - Moments
+            // / Reversed - Moments
             barLoad27 = BH.Engine.Structure.Create.BarUniformlyDistributedLoad(loadCase, barGroup0, null, Vector.XAxis.Reverse() * 100, LoadAxis.Global, false);
             barLoad28 = BH.Engine.Structure.Create.BarUniformlyDistributedLoad(loadCase, barGroup0, null, Vector.XAxis.Reverse() * 100, LoadAxis.Global, true);
             barLoad29 = BH.Engine.Structure.Create.BarUniformlyDistributedLoad(loadCase, barGroup0, null, Vector.XAxis.Reverse() * 100, LoadAxis.Local, false);
@@ -233,7 +236,7 @@ namespace RFEM_Toolkit_Test.Elements
 
             barLoads.Count();
 
-            ////Assert
+            // /Assert
             //Check for amount of loads push + pulled
             Assert.AreEqual(barLoads.Count, inclinedForces.Count);
 
