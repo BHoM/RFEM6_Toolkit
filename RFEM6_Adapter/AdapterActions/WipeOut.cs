@@ -24,9 +24,7 @@ namespace BH.Adapter.RFEM6
 {
     public partial class RFEM6Adapter
     {
-        /// <summary>
-        /// Deletes all objects in the connected RFEM model (Dlubal API II <c>delete_all_objects</c>).
-        /// </summary>
+        // Deletes all objects in the connected RFEM model (Dlubal API II delete_all_objects).
         public void Wipeout()
         {
             try

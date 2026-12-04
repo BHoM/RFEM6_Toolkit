@@ -49,14 +49,8 @@ namespace BH.Adapter.RFEM6
         private bool QueueSections(IEnumerable<ISectionProperty> sectionProperties)
         {
             List<StructureCore.CrossSection> existingSections = GetObjectList(new StructureCore.CrossSection());
-            HashSet<int> usedNumbers = new HashSet<int>(existingSections.Select(s => s.No).Where(n => n > 0));
+            HashSet<int> usedNumbers = UsedNumbers<StructureCore.CrossSection>();
             List<StructureCore.CrossSection> sectionsToCreate = new List<StructureCore.CrossSection>();
-
-            foreach (IMessage queued in m_createQueue)
-            {
-                if (queued is StructureCore.CrossSection queuedSection && queuedSection.No > 0)
-                    usedNumbers.Add(queuedSection.No);
-            }
 
             bool success = true;
 
@@ -87,11 +81,7 @@ namespace BH.Adapter.RFEM6
                     continue;
                 }
 
-                int secNo = section.GetRFEM6ID();
-                if (secNo <= 0 || usedNumbers.Contains(secNo))
-                    secNo = GetNextFreeNumber(usedNumbers);
-
-                usedNumbers.Add(secNo);
+                int secNo = ClaimNumber(section.GetRFEM6ID(), usedNumbers);
                 section.SetRFEM6ID(secNo);
                 section.Name = sectionName;
                 sectionsToCreate.Add(section.ToRFEM6(matNo, section.Material.GetType().Name));
@@ -101,9 +91,7 @@ namespace BH.Adapter.RFEM6
             return success;
         }
 
-        /// <summary>
-        /// Number of the RFEM cross-section for this BHoM section, from its fragment, the model snapshot, or the create queue.
-        /// </summary>
+        // Number of the RFEM cross-section for this BHoM section, from its fragment, the model snapshot, or the create queue.
         private int FindSectionNumber(ISectionProperty section)
         {
             if (section == null)

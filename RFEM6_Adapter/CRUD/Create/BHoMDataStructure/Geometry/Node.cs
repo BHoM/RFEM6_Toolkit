@@ -87,18 +87,14 @@ namespace BH.Adapter.RFEM6
             return true;
         }
 
-        /// <summary>
-        /// Coordinates rounded to the millimetre, matching the tolerance of the node comparer.
-        /// </summary>
+        // Coordinates rounded to the millimetre, matching the tolerance of the node comparer.
         private static string PositionKey(double x, double y, double z)
         {
             return $"{Math.Round(x, 3) + 0.0:F3},{Math.Round(y, 3) + 0.0:F3},{Math.Round(z, 3) + 0.0:F3}";
         }
 
-        /// <summary>
-        /// Adds the node to a support with the same stiffnesses queued in this push, or queues a new support.
-        /// Supports already in RFEM are not reused because adding nodes to them would need an extra update request.
-        /// </summary>
+        // Adds the node to a support with the same stiffnesses queued in this push, or queues a new support.
+        // Supports already in RFEM are not reused because adding nodes to them would need an extra update request.
         private void QueueNodalSupport(Constraint6DOF constraint, int nodeNo)
         {
             double[] stiffnesses = constraint.ToRFEM6Stiffnesses();

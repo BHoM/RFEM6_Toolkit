@@ -29,9 +29,7 @@ using BH.oM.Structure.Elements;
 
 namespace BH.Adapter.RFEM6
 {
-    /// <summary>
-    /// A polyline edge is split into several RFEM lines. BHoM only allows one RFEMLine fragment per edge, so the full set is stored in an RFEMEdgeLines fragment during push.
-    /// </summary>
+    // A polyline edge is split into several RFEM lines. BHoM only allows one RFEMLine fragment per edge, so the full set is stored in an RFEMEdgeLines fragment during push.
     internal static class RFEM6EdgeLines
     {
         internal static void Set(Edge edge, IList<RFEMLine> lines)

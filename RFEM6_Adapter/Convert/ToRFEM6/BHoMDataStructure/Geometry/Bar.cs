@@ -64,7 +64,7 @@ namespace BH.Adapter.RFEM6
             double rotationAngleRadians = bar.OrientationAngle;
             rfMember.RotationAngle = rotationAngleRadians;
 
-            bool isRotated = Math.Abs(rotationAngleRadians) > 1e-9;
+            bool isRotated = Math.Abs(rotationAngleRadians) > BH.oM.Geometry.Tolerance.Angle;
             rfMember.IsRotated = isRotated;
             if (isRotated)
                 rfMember.RotationSpecificationType = StructureCore.Member.Types.RotationSpecificationType.ByAngle;

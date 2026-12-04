@@ -32,9 +32,7 @@ namespace BH.Adapter.RFEM6
 {
     public static partial class Convert
     {
-        /// <summary>
-        /// Builds RFEM line geometry from the RFEM API line and model nodes (shared by pull read and line matching).
-        /// </summary>
+        // Builds RFEM line geometry from the RFEM API line and model nodes (shared by pull read and line matching).
         internal static RFEMLine FromRFEM(StructureCore.Line rfLine, Dictionary<int, Node> nodes)
         {
             if (rfLine == null || nodes == null)

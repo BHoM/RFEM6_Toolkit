@@ -102,8 +102,8 @@ namespace BH.Adapter.RFEM6
                 Point startPoint2 = Engine.Geometry.Query.StartPoint(arc2);
                 Point endPoint2 = Engine.Geometry.Query.EndPoint(arc2);
 
-                ////Check for equality of start and end point of arc and flipped arc
-                ////if ((startPoint1.Distance(startPoint2) > 0.001 || endPoint1.Distance(endPoint2) > 0.001) && (startPoint1.Distance(endPoint2) > 0.001 || endPoint1.Distance(startPoint2) > 0.001))
+                // /Check for equality of start and end point of arc and flipped arc
+                // /if ((startPoint1.Distance(startPoint2) > 0.001 || endPoint1.Distance(endPoint2) > 0.001) && (startPoint1.Distance(endPoint2) > 0.001 || endPoint1.Distance(startPoint2) > 0.001))
                 //if (((startPoint1.Distance(startPoint2) > 0.001 && endPoint1.Distance(endPoint2) > 0.001)) || (endPoint1.Distance(startPoint2) > 0.001) && (startPoint1.Distance(endPoint2) > 0.001))
                 //    return false;
 

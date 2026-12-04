@@ -28,9 +28,7 @@ namespace BH.Adapter.RFEM6
 {
     public partial class RFEM6Adapter
     {
-        /// <summary>
-        /// Nodal support constraints. Line supports are read through RFEMLineSupport.
-        /// </summary>
+        // Nodal support constraints. Line supports are read through RFEMLineSupport.
         private List<Constraint6DOF> ReadConstraints(List<string> ids = null)
         {
             return ReadNodalSupports().Select(s => s.Constraint).ToList();

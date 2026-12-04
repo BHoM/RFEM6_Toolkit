@@ -103,12 +103,12 @@ namespace RFEM_Toolkit_Test.Elements
 
 			obj.First();
 
-			////Pull it
+			// /Pull it
 			//FilterRequest edgeFilter = new FilterRequest() { Type = typeof(Edge) };
 			//var edgePulled = adapter.Pull(edgeFilter).ToList();
 			//Edge ep = (Edge)edgePulled[0];
 
-			////Check
+			// /Check
 			//Assert.IsNotNull(ep);
 			//Assert.True(comparer.Equals(edge1, ep));
 		}

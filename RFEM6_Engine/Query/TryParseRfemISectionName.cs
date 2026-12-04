@@ -44,19 +44,19 @@ namespace BH.Engine.Adapters.RFEM6
         // Adapter-only helper: out parameters are not UI-friendly, so this stays internal.
         internal static bool TryParseRfemISectionName(
             string rfemSectionName,
-            out double heightMetres,
-            out double widthMetres,
-            out double webThicknessMetres,
-            out double flangeThicknessMetres,
-            out double rootRadiusMetres,
-            out double toeRadiusMetres)
+            out double height,
+            out double width,
+            out double webThickness,
+            out double flangeThickness,
+            out double rootRadius,
+            out double toeRadius)
         {
-            heightMetres = 0;
-            widthMetres = 0;
-            webThicknessMetres = 0;
-            flangeThicknessMetres = 0;
-            rootRadiusMetres = 0;
-            toeRadiusMetres = 0;
+            height = 0;
+            width = 0;
+            webThickness = 0;
+            flangeThickness = 0;
+            rootRadius = 0;
+            toeRadius = 0;
 
             if (string.IsNullOrWhiteSpace(rfemSectionName))
                 return false;
@@ -65,12 +65,12 @@ namespace BH.Engine.Adapters.RFEM6
             if (!match.Success)
                 return false;
 
-            return TryParseMillimetres(match.Groups["height"].Value, out heightMetres)
-                && TryParseMillimetres(match.Groups["width"].Value, out widthMetres)
-                && TryParseMillimetres(match.Groups["web"].Value, out webThicknessMetres)
-                && TryParseMillimetres(match.Groups["flange"].Value, out flangeThicknessMetres)
-                && TryParseMillimetres(match.Groups["root"].Value, out rootRadiusMetres)
-                && TryParseMillimetres(match.Groups["toe"].Value, out toeRadiusMetres);
+            return TryParseMillimetres(match.Groups["height"].Value, out height)
+                && TryParseMillimetres(match.Groups["width"].Value, out width)
+                && TryParseMillimetres(match.Groups["web"].Value, out webThickness)
+                && TryParseMillimetres(match.Groups["flange"].Value, out flangeThickness)
+                && TryParseMillimetres(match.Groups["root"].Value, out rootRadius)
+                && TryParseMillimetres(match.Groups["toe"].Value, out toeRadius);
         }
 
         /***************************************************/

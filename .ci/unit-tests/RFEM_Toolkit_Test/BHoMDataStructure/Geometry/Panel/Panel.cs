@@ -122,12 +122,12 @@ namespace RFEM_Toolkit_Test.Elements
 
             //adapter.Push(new List<Panel>() { panel1});
 
-            //// Pull it
+            // / Pull it
             FilterRequest panelFilter = new FilterRequest() { Type = typeof(Panel) };
             var panelPulled = adapter.Pull(panelFilter).ToList();
             Panel pp = (Panel)panelPulled[0];
 
-            //// Check
+            // / Check
             //Assert.IsNotNull(pp);
             //Assert.IsTrue(comparer.Equals(pp, panel1));
         }

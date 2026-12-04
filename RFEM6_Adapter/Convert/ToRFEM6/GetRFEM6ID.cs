@@ -27,17 +27,13 @@ namespace BH.Adapter.RFEM6
 {
     public static partial class Convert
     {
-        /// <summary>
-        /// RFEM number of the object, or 0 if it has none yet. Objects being pushed for the first time have no number, so no warning is raised.
-        /// </summary>
+        // RFEM number of the object, or 0 if it has none yet. Objects being pushed for the first time have no number, so no warning is raised.
         public static int GetRFEM6ID(this IBHoMObject obj)
         {
             return obj.AdapterId<int>(typeof(RFEM6ID), false);
         }
 
-        /// <summary>
-        /// RFEM comment field, taken from the BHoM <see cref="IBHoMObject.Name"/>.
-        /// </summary>
+        // RFEM comment field, taken from the BHoM IBHoMObject.Name.
         public static string ToRFEM6Comment(this IBHoMObject obj)
         {
             if (obj == null || string.IsNullOrWhiteSpace(obj.Name))

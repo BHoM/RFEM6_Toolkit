@@ -32,20 +32,20 @@ namespace BH.Engine.Adapters.RFEM6
         /***************************************************/
 
         [Description("Builds an RFEM parametric RHS (box) name from BHoM lengths in metres.")]
-        [Input("heightMetres", "Overall height h.")]
-        [Input("widthMetres", "Overall width b.")]
-        [Input("thicknessMetres", "Wall thickness t.")]
-        [Input("outerRadiusMetres", "Outer corner radius ro.")]
-        [Input("innerRadiusMetres", "Inner corner radius ri.")]
+        [Input("height", "Overall height h.")]
+        [Input("width", "Overall width b.")]
+        [Input("thickness", "Wall thickness t.")]
+        [Input("outerRadius", "Outer corner radius ro.")]
+        [Input("innerRadius", "Inner corner radius ri.")]
         [Output("rfemName", "RFEM cross-section name, for example RHS 750/500/15/15/12/H.")]
-        public static string RfemRhsSectionNameFromMetres(
-            double heightMetres,
-            double widthMetres,
-            double thicknessMetres,
-            double outerRadiusMetres,
-            double innerRadiusMetres)
+        public static string RfemRhsSectionName(
+            double height,
+            double width,
+            double thickness,
+            double outerRadius,
+            double innerRadius)
         {
-            return $"RHS {LengthMillimetresText(heightMetres)}/{LengthMillimetresText(widthMetres)}/{LengthMillimetresText(thicknessMetres)}/{LengthMillimetresText(outerRadiusMetres)}/{LengthMillimetresText(innerRadiusMetres)}/{DefaultHotColdFlag}";
+            return $"RHS {LengthMillimetresText(height)}/{LengthMillimetresText(width)}/{LengthMillimetresText(thickness)}/{LengthMillimetresText(outerRadius)}/{LengthMillimetresText(innerRadius)}/{DefaultHotColdFlag}";
         }
 
         /***************************************************/

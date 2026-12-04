@@ -41,17 +41,17 @@ namespace BH.Engine.Adapters.RFEM6
         // Adapter-only helper: out parameters are not UI-friendly, so this stays internal.
         internal static bool TryParseRfemRhsSectionName(
             string rfemSectionName,
-            out double heightMetres,
-            out double widthMetres,
-            out double thicknessMetres,
-            out double outerRadiusMetres,
-            out double innerRadiusMetres)
+            out double height,
+            out double width,
+            out double thickness,
+            out double outerRadius,
+            out double innerRadius)
         {
-            heightMetres = 0;
-            widthMetres = 0;
-            thicknessMetres = 0;
-            outerRadiusMetres = 0;
-            innerRadiusMetres = 0;
+            height = 0;
+            width = 0;
+            thickness = 0;
+            outerRadius = 0;
+            innerRadius = 0;
 
             if (string.IsNullOrWhiteSpace(rfemSectionName))
                 return false;
@@ -60,11 +60,11 @@ namespace BH.Engine.Adapters.RFEM6
             if (!match.Success)
                 return false;
 
-            return TryParseMillimetres(match.Groups["height"].Value, out heightMetres)
-                && TryParseMillimetres(match.Groups["width"].Value, out widthMetres)
-                && TryParseMillimetres(match.Groups["thickness"].Value, out thicknessMetres)
-                && TryParseMillimetres(match.Groups["outer"].Value, out outerRadiusMetres)
-                && TryParseMillimetres(match.Groups["inner"].Value, out innerRadiusMetres);
+            return TryParseMillimetres(match.Groups["height"].Value, out height)
+                && TryParseMillimetres(match.Groups["width"].Value, out width)
+                && TryParseMillimetres(match.Groups["thickness"].Value, out thickness)
+                && TryParseMillimetres(match.Groups["outer"].Value, out outerRadius)
+                && TryParseMillimetres(match.Groups["inner"].Value, out innerRadius);
         }
 
         /***************************************************/

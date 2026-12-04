@@ -106,9 +106,7 @@ namespace BH.Adapter.RFEM6
             return success;
         }
 
-        /// <summary>
-        /// Members reference hinges by number, so hinges already in RFEM can be reused without an update request.
-        /// </summary>
+        // Members reference hinges by number, so hinges already in RFEM can be reused without an update request.
         private int GetOrQueueMemberHinge(Constraint6DOF release)
         {
             double[] stiffnesses = release.ToRFEM6Stiffnesses();

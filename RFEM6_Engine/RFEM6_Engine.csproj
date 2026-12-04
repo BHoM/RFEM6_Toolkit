@@ -40,6 +40,11 @@
 			<Private>false</Private>
 			<SpecificVersion>false</SpecificVersion>
 		</Reference>
+		<Reference Include="Units_Engine">
+			<HintPath>$(ProgramData)\BHoM\Assemblies\Units_Engine.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
 	</ItemGroup>
 
 	<ItemGroup>

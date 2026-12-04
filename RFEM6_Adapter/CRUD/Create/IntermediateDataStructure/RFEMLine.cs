@@ -96,9 +96,7 @@ namespace BH.Adapter.RFEM6
             return true;
         }
 
-        /// <summary>
-        /// Direction-independent key of an RFEM line definition. Coordinates are rounded to the millimetre, matching the node position key.
-        /// </summary>
+        // Direction-independent key of an RFEM line definition. Coordinates are rounded to the millimetre, matching the node position key.
         private static string LineKey(StructureCore.Line rfLine)
         {
             List<int> nodes = rfLine.DefinitionNodes.ToList();
@@ -124,18 +122,16 @@ namespace BH.Adapter.RFEM6
             }
         }
 
-        /// <summary>
-        /// Unit normal with a canonical sign, since a flipped normal describes the same circle.
-        /// </summary>
+        // Unit normal with a canonical sign, since a flipped normal describes the same circle.
         private static string CircleNormalKey(Vector3d normal)
         {
             double x = normal?.X ?? 0, y = normal?.Y ?? 0, z = normal?.Z ?? 1;
             double length = Math.Sqrt(x * x + y * y + z * z);
-            if (length < 1e-9)
+            if (length < Tolerance.MicroDistance)
                 return "0,0,1";
 
             x /= length; y /= length; z /= length;
-            double first = Math.Abs(x) > 1e-6 ? x : Math.Abs(y) > 1e-6 ? y : z;
+            double first = Math.Abs(x) > Tolerance.Distance ? x : Math.Abs(y) > Tolerance.Distance ? y : z;
             if (first < 0)
             {
                 x = -x; y = -y; z = -z;

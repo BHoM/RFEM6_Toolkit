@@ -32,8 +32,6 @@ namespace BH.Engine.Adapters.RFEM6
         /**** Private Fields                            ****/
         /***************************************************/
 
-        private const double PsiToPascal = 6894.757293168;
-
         private static readonly Regex PsiStrength = new Regex(
             @"(?<strength>\d{1,3}(?:,\d{3})+|\d+)\s*psi",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);

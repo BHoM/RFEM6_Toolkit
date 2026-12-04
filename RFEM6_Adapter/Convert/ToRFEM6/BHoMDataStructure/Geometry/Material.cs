@@ -64,11 +64,12 @@ namespace BH.Adapter.RFEM6
             return rfMaterial;
         }
 
-        /// <summary>
-        /// RFEM material defined by its properties rather than looked up in the RFEM catalogue by name.
-        /// </summary>
-        public static StructureCore.Material ToRFEM6UserDefined(this IIsotropic material, int materialNo = 0)
+        // RFEM material defined by its properties rather than looked up in the RFEM catalogue by name.
+        public static StructureCore.Material ToRFEM6UserDefined(this IIsotropic material, int materialNo = 0, double gravitationalAcceleration = StandardGravity)
         {
+            if (gravitationalAcceleration <= 0)
+                gravitationalAcceleration = StandardGravity;
+
             StructureCore.Material rfMaterial = ((IMaterialFragment)material).ToRFEM6(materialNo);
 
             rfMaterial.UserDefined = true;
@@ -84,17 +85,15 @@ namespace BH.Adapter.RFEM6
                 ShearModulusGlobal = material.YoungsModulus / (2 * (1 + material.PoissonsRatio)),
                 PoissonRatioGlobal = material.PoissonsRatio,
                 MassDensity = material.Density,
-                SpecificWeight = material.Density * StandardGravity,
+                SpecificWeight = material.Density * gravitationalAcceleration,
                 ThermalExpansionCoefficientGlobal = material.ThermalExpansionCoeff,
             });
 
             return rfMaterial;
         }
 
-        /// <summary>
-        /// True when RFEM can create the material from its catalogue name alone. BHoM dataset materials are in the
-        /// RFEM catalogue, except MaterialsUSA lightweight concrete, which RFEM does not list.
-        /// </summary>
+        // True when RFEM can create the material from its catalogue name alone. BHoM dataset materials are in the
+        // RFEM catalogue, except MaterialsUSA lightweight concrete, which RFEM does not list.
         public static bool IsRFEM6CatalogueMaterial(this IMaterialFragment material, ISet<string> libraryMaterialNames)
         {
             if (!(material is IIsotropic isotropic) || isotropic.YoungsModulus <= 0)

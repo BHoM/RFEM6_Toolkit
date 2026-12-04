@@ -22,6 +22,7 @@
 using System;
 
 using BH.oM.Base;
+using BH.oM.Geometry;
 using BH.oM.Structure.Elements;
 using StructureCore = Dlubal.Api.Rfem.StructureCore;
 
@@ -29,8 +30,6 @@ namespace BH.Adapter.RFEM6
 {
     public static partial class Convert
     {
-        private const double CoordinateTolerance = 1e-9;
-
         public static StructureCore.Node ToRFEM6(this Node node)
         {
             double x = node.Position.X;
@@ -43,10 +42,10 @@ namespace BH.Adapter.RFEM6
                 Coordinate1 = x,
             };
 
-            if (Math.Abs(y) > CoordinateTolerance)
+            if (Math.Abs(y) > Tolerance.MicroDistance)
                 rfNode.Coordinate2 = y;
 
-            if (Math.Abs(z) > CoordinateTolerance)
+            if (Math.Abs(z) > Tolerance.MicroDistance)
                 rfNode.Coordinate3 = z;
 
             string comment = node.ToRFEM6Comment();

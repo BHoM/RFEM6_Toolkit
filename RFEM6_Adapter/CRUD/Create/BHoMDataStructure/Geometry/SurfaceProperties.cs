@@ -49,7 +49,7 @@ namespace BH.Adapter.RFEM6
                 StructureCore.Thickness existing = existingThicknesses.Concat(thicknessesToCreate).FirstOrDefault(t =>
                     t.Type == StructureCore.Thickness.Types.Type.Uniform
                     && t.Material == matNo
-                    && Math.Abs(t.UniformThickness - thickness) < 1e-6
+                    && Math.Abs(t.UniformThickness - thickness) < BH.oM.Geometry.Tolerance.Distance
                     && (string.IsNullOrWhiteSpace(surfaceProperty.Name) || string.Equals(t.Name, surfaceProperty.Name, StringComparison.OrdinalIgnoreCase)));
 
                 if (existing != null)

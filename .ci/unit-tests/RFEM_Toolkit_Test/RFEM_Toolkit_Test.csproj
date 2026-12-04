@@ -107,6 +107,10 @@
 			<HintPath>$(ProgramData)\BHoM\Assemblies\Structure_Engine.dll</HintPath>
 			<SpecificVersion>false</SpecificVersion>
 		</Reference>
+		<Reference Include="Units_Engine">
+			<HintPath>$(ProgramData)\BHoM\Assemblies\Units_Engine.dll</HintPath>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
 		<Reference Include="Structure_oM">
 			<HintPath>$(ProgramData)\BHoM\Assemblies\Structure_oM.dll</HintPath>
 			<SpecificVersion>false</SpecificVersion>

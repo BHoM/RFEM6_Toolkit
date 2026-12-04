@@ -73,7 +73,7 @@ namespace RFEM_Toolkit_Test.Elements
         [Test]
         public void PushPullOfSteelSection()
         {
-            ///////////////////////////
+            // ////////////////////////
             var sectionLibrary = BH.Engine.Library.Query.Library("EU_SteelSections");
             var k=sectionLibrary.Select(s=>s.Name).Select(x=>(string)x).ToList();
             
@@ -87,7 +87,7 @@ namespace RFEM_Toolkit_Test.Elements
             var foundName= sortedSectNames[0];
 
 
-            /////////////////////////////
+            // //////////////////////////
             //var sectionLibrary0 = BH.Engine.Library.Query.Library("UK_SteelSections");
             //var k0 = sectionLibrary.Select(s => s.Name).Select(k => (string)k).ToList();
 

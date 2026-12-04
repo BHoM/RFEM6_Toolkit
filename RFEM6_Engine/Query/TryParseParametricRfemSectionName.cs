@@ -46,13 +46,13 @@ namespace BH.Engine.Adapters.RFEM6
         // Adapter-only helper: out parameters are not UI-friendly, so this stays internal.
         internal static bool TryParseParametricRfemSectionName(
             string rfemSectionName,
-            out double widthMetres,
-            out double heightMetres,
-            out double diameterMetres)
+            out double width,
+            out double height,
+            out double diameter)
         {
-            widthMetres = 0;
-            heightMetres = 0;
-            diameterMetres = 0;
+            width = 0;
+            height = 0;
+            diameter = 0;
 
             if (string.IsNullOrWhiteSpace(rfemSectionName))
                 return false;
@@ -63,9 +63,9 @@ namespace BH.Engine.Adapters.RFEM6
             if (rectangle.Success)
             {
                 // RFEM name order is breadth (b) / height (h).
-                if (!TryParseMillimetres(rectangle.Groups["breadth"].Value, out widthMetres))
+                if (!TryParseMillimetres(rectangle.Groups["breadth"].Value, out width))
                     return false;
-                if (!TryParseMillimetres(rectangle.Groups["height"].Value, out heightMetres))
+                if (!TryParseMillimetres(rectangle.Groups["height"].Value, out height))
                     return false;
 
                 return true;
@@ -74,7 +74,7 @@ namespace BH.Engine.Adapters.RFEM6
             Match circle = ParametricCircleName.Match(stem);
             if (circle.Success)
             {
-                if (!TryParseMillimetres(circle.Groups["diameter"].Value, out diameterMetres))
+                if (!TryParseMillimetres(circle.Groups["diameter"].Value, out diameter))
                     return false;
 
                 return true;
@@ -87,16 +87,16 @@ namespace BH.Engine.Adapters.RFEM6
         /**** Private Methods                           ****/
         /***************************************************/
 
-        private static bool TryParseMillimetres(string millimetresText, out double lengthMetres)
+        private static bool TryParseMillimetres(string millimetresText, out double length)
         {
-            lengthMetres = 0;
+            length = 0;
             if (!double.TryParse(millimetresText, NumberStyles.Float, CultureInfo.InvariantCulture, out double millimetres))
                 return false;
 
             if (millimetres < 0)
                 return false;
 
-            lengthMetres = millimetres / 1000.0;
+            length = BH.Engine.Units.Convert.FromMillimetre(millimetres);
             return true;
         }
 

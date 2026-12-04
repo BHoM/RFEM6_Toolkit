@@ -34,9 +34,7 @@ namespace BH.Adapter.RFEM6
             return ReadOpeningsWithSurfaces().Select(o => o.Item1).ToList();
         }
 
-        /// <summary>
-        /// Openings paired with the numbers of the surfaces they cut.
-        /// </summary>
+        // Openings paired with the numbers of the surfaces they cut.
         private List<(Opening, List<int>)> ReadOpeningsWithSurfaces()
         {
             Dictionary<int, Edge> edges = this.GetCachedOrReadAsDictionary<int, Edge>();

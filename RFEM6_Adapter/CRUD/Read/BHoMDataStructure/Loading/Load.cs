@@ -156,9 +156,7 @@ namespace BH.Adapter.RFEM6
             return loadcases.TryGetValue(loadCaseNo, out Loadcase loadcase) ? loadcase : null;
         }
 
-        /// <summary>
-        /// Loads that were pushed as one BHoM load are split into one RFEM load per axis. Loads with the same key are summed back into one.
-        /// </summary>
+        // Loads that were pushed as one BHoM load are split into one RFEM load per axis. Loads with the same key are summed back into one.
         private static List<T> MergeLoads<T>(List<T> loads, Func<T, string> key, Action<T, T> add) where T : ILoad
         {
             List<T> merged = new List<T>();

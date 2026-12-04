@@ -45,7 +45,7 @@ namespace BH.Engine.Adapters.RFEM6
             if (!strength.Success || !double.TryParse(strength.Groups["strength"].Value.Replace(",", ""), NumberStyles.Integer, CultureInfo.InvariantCulture, out double psi))
                 return 0;
 
-            return psi * PsiToPascal;
+            return BH.Engine.Units.Convert.FromPoundForcePerSquareInch(psi);
         }
 
         /***************************************************/

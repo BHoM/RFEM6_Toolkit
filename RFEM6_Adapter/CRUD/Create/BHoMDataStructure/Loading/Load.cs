@@ -124,9 +124,7 @@ namespace BH.Adapter.RFEM6
             return QueueLoads(loadCase, bhLoad.ToRFEM6FreeLineLoad(surfaceNos));
         }
 
-        /// <summary>
-        /// Numbers the loads within their load case and queues them for create_object_list. Returns the first number, or 0 if nothing was queued.
-        /// </summary>
+        // Numbers the loads within their load case and queues them for create_object_list. Returns the first number, or 0 if nothing was queued.
         private int QueueLoads<T>(int loadCase, IEnumerable<T> loads) where T : class, new()
         {
             HashSet<int> usedNumbers = UsedLoadNumbers<T>(loadCase);
@@ -151,10 +149,8 @@ namespace BH.Adapter.RFEM6
             return elements?.Where(e => e != null).Select(e => e.GetRFEM6ID()) ?? Enumerable.Empty<int>();
         }
 
-        /// <summary>
-        /// Number of the straight line, in RFEM or queued in this push, that runs from the start to the end of the location.
-        /// </summary>
-        private int FindLineNumber(Line location, double tolerance = 1e-4)
+        // Number of the straight line, in RFEM or queued in this push, that runs from the start to the end of the location.
+        private int FindLineNumber(Line location, double tolerance = Tolerance.MacroDistance)
         {
             if (location == null)
                 return 0;

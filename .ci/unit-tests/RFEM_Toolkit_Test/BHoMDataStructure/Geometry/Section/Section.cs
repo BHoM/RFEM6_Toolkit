@@ -85,18 +85,18 @@ namespace RFEM_Toolkit_Test.Elements
             adapter.Push(new List<ISectionProperty>() { steelSection2 });
             adapter.Push(new List<ISectionProperty>() { steelSection2 });
 
-            ////Pull it   
+            // /Pull it
             FilterRequest sectionFilter = new FilterRequest() { Type = typeof(ISectionProperty) };
             var sectionsPulled = adapter.Pull(sectionFilter).Select(s => (ISectionProperty)s).ToList();
             HashSet<ISectionProperty> sectionPulledSet = new HashSet<ISectionProperty>(comparer);
             sectionPulledSet.UnionWith(sectionsPulled.ToHashSet());
 
             //sectionPulledSet.
-            ///***************************************************/
-            ///**** Assertions                                ****/
-            ///***************************************************/
+            // ***************************************************/
+            // **** Assertions                                ****/
+            // ***************************************************/
 
-            ////Null Check
+            // /Null Check
             Assert.IsNotNull(sectionsPulled);
 
             //Compares pushed to pulled material
@@ -130,7 +130,7 @@ namespace RFEM_Toolkit_Test.Elements
             adapter.Push(new List<ISectionProperty>() { concreteSection1 });
             adapter.Push(new List<ISectionProperty>() { concreteSection1 });
 
-            ////Pull it   
+            // /Pull it
             FilterRequest sectionFilter = new FilterRequest() { Type = typeof(ISectionProperty) };
             var sectionsPulled = adapter.Pull(sectionFilter).Select(s => (ISectionProperty)s).ToList();
             HashSet<ISectionProperty> sectionPulledSet = new HashSet<ISectionProperty>(comparer);
@@ -141,7 +141,7 @@ namespace RFEM_Toolkit_Test.Elements
             /**** Assertions                                ****/
             /***************************************************/
 
-            ////Null Check
+            // /Null Check
             Assert.IsNotNull(sectionsPulled);
 
             //Compares pushed to pulled material
@@ -181,7 +181,7 @@ namespace RFEM_Toolkit_Test.Elements
             adapter.Push(new List<ISectionProperty>() { genericSectionSawnTimber });
             adapter.Push(new List<ISectionProperty>() { genericSectionSawnTimber });
 
-            ////Pull it   
+            // /Pull it
             FilterRequest sectionFilter = new FilterRequest() { Type = typeof(ISectionProperty) };
             var sectionsPulled = adapter.Pull(sectionFilter).Select(s => (ISectionProperty)s).ToList();
             ISectionProperty mp = (ISectionProperty)sectionsPulled[0];
@@ -189,11 +189,11 @@ namespace RFEM_Toolkit_Test.Elements
             sectionPulledSet.UnionWith(sectionsPulled.ToHashSet());
 
             //sectionPulledSet.
-            ///***************************************************/
-            ///**** Assertions                                ****/
-            ///***************************************************/
+            // ***************************************************/
+            // **** Assertions                                ****/
+            // ***************************************************/
 
-            ////Null Check
+            // /Null Check
             Assert.IsNotNull(sectionsPulled);
 
             //Compares pushed to pulled material
@@ -233,7 +233,7 @@ namespace RFEM_Toolkit_Test.Elements
             adapter.Push(new List<ISectionProperty>() { concreteSection1 });
             adapter.Push(new List<ISectionProperty>() { concreteSection1 });
 
-            ////Pull it   
+            // /Pull it
             FilterRequest sectionFilter = new FilterRequest() { Type = typeof(ISectionProperty) };
             var sectionsPulled = adapter.Pull(sectionFilter).Select(s => (ISectionProperty)s).ToList();
             ISectionProperty mp = (ISectionProperty)sectionsPulled[0];
@@ -241,11 +241,11 @@ namespace RFEM_Toolkit_Test.Elements
             sectionPulledSet.UnionWith(sectionsPulled.ToHashSet());
 
             //sectionPulledSet.
-            ///***************************************************/
-            ///**** Assertions                                ****/
-            ///***************************************************/
+            // ***************************************************/
+            // **** Assertions                                ****/
+            // ***************************************************/
 
-            ////Null Check
+            // /Null Check
             Assert.IsNotNull(sectionsPulled);
 
             //Compares pushed to pulled material

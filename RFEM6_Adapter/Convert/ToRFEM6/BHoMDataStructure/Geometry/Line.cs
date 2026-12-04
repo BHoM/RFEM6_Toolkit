@@ -100,7 +100,7 @@ namespace BH.Adapter.RFEM6
             if (rfemLine.Curve is Circle c)
             {
                 Vector normal = c.Normal;
-                if (normal == null || BH.Engine.Geometry.Query.Length(normal) < 1e-6)
+                if (normal == null || BH.Engine.Geometry.Query.Length(normal) < Tolerance.Distance)
                     normal = new Vector { X = 0, Y = 0, Z = 1 };
 
                 rfLine = new StructureCore.Line()

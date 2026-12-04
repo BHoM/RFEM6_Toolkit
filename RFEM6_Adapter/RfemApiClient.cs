@@ -47,28 +47,23 @@ using RfLoads = Dlubal.Api.Rfem.Loads;
 
 namespace BH.Adapter.RFEM6
 {
-    /// <summary>
-    /// Batch-oriented helpers for the Dlubal API II gRPC client.
-    /// Each public method maps to a single API call to minimise token usage.
-    /// </summary>
+    // Batch-oriented helpers for the Dlubal API II gRPC client.
+    // Each public method maps to a single API call to minimise token usage.
     public partial class RFEM6Adapter
     {
-        /// <summary>
-        /// When no file path is supplied, let RFEM resolve the active model itself.
-        /// Passing an explicit model id here has caused internal gRPC errors in some setups.
-        /// </summary>
+        // When no file path is supplied, let RFEM resolve the active model itself.
+        // Passing an explicit model id here has caused internal gRPC errors in some setups.
         protected ModelId GetModelIdForApiCall()
         {
             return string.IsNullOrWhiteSpace(m_filepath) ? null : m_ModelId;
         }
 
-        /// <summary>
-        /// Reads every RFEM object needed for the given BHoM types with a single get_object_list call.
-        /// GetObjectList serves these types from the snapshot until ClearModelSnapshot is called.
-        /// </summary>
+        // Reads every RFEM object needed for the given BHoM types with a single get_object_list call.
+        // GetObjectList serves these types from the snapshot until ClearModelSnapshot is called.
         protected void LoadModelSnapshot(IEnumerable<Type> bhTypes, bool forPull)
         {
             m_modelSnapshot.Clear();
+            m_gravitationalAcceleration = null;
 
             if (m_Application == null || bhTypes == null)
                 return;
@@ -108,12 +103,41 @@ namespace BH.Adapter.RFEM6
         protected void ClearModelSnapshot()
         {
             m_modelSnapshot.Clear();
+            m_gravitationalAcceleration = null;
         }
 
-        /// <summary>
-        /// Adds the RFEM object types that pushing or pulling the given BHoM type reads, including the
-        /// types of its dependencies, so the whole action is served by one get_object_list call.
-        /// </summary>
+        // RFEM derives the mass density of a user-defined material from its specific weight using the gravitational
+        // acceleration set in the model (10 m/s² by default), so the specific weight must be pushed with the same value.
+        // Returns 0 when the model value cannot be read.
+        protected double ModelGravitationalAcceleration()
+        {
+            if (m_gravitationalAcceleration.HasValue)
+                return m_gravitationalAcceleration.Value;
+
+            m_gravitationalAcceleration = 0;
+            if (m_Application == null)
+                return 0;
+
+            try
+            {
+                ModelId modelId = GetModelIdForApiCall();
+                BaseData baseData = modelId == null
+                    ? m_Application.get_base_data()
+                    : m_Application.get_base_data(new OptionalModelId { Guid = modelId.Guid });
+
+                if (baseData?.GeneralSettings != null && baseData.GeneralSettings.GravitationalAcceleration > 0)
+                    m_gravitationalAcceleration = baseData.GeneralSettings.GravitationalAcceleration;
+            }
+            catch (RpcException ex)
+            {
+                BH.Engine.Base.Compute.RecordWarning($"Could not read the gravitational acceleration of the RFEM6 model, so standard gravity is used for material specific weights. Densities pulled back from RFEM6 may differ slightly from the pushed values. {FormatRpcException(ex)}");
+            }
+
+            return m_gravitationalAcceleration.Value;
+        }
+
+        // Adds the RFEM object types that pushing or pulling the given BHoM type reads, including the
+        // types of its dependencies, so the whole action is served by one get_object_list call.
         private static void AddRfemTemplates(Type bhType, bool forPull, Dictionary<Type, IMessage> templates)
         {
             void Add(params IMessage[] messages)
@@ -191,33 +215,28 @@ namespace BH.Adapter.RFEM6
             }
         }
 
-        /// <summary>
-        /// Numbers of RFEM objects of type T that already exist in the model or are queued in this push.
-        /// </summary>
+        // Numbers of RFEM objects of type T that already exist in the model or are queued in this push.
         protected HashSet<int> UsedNumbers<T>() where T : class, new()
         {
             HashSet<int> used = new HashSet<int>(GetObjectList(new T()).Select(o => GetObjectNumber((IMessage)o)).Where(n => n > 0));
+            // A material queued without a number is created by RFEM as number 1.
             foreach (object queued in m_createQueue)
             {
                 if (queued is T)
-                    used.Add(GetObjectNumber((IMessage)queued));
+                    used.Add(Math.Max(1, GetObjectNumber((IMessage)queued)));
             }
 
             return used;
         }
 
-        /// <summary>
-        /// Load numbers are only unique within a load case.
-        /// </summary>
+        // Load numbers are only unique within a load case.
         protected HashSet<int> UsedLoadNumbers<T>(int loadCase) where T : class, new()
         {
             IEnumerable<IMessage> loads = GetObjectList(new T()).Cast<IMessage>().Concat(m_createQueue.OfType<T>().Cast<IMessage>());
             return new HashSet<int>(loads.Where(l => GetIntProperty(l, "LoadCase") == loadCase).Select(GetObjectNumber).Where(n => n > 0));
         }
 
-        /// <summary>
-        /// Returns the preferred number when it is free, otherwise the next free number, and marks it as used.
-        /// </summary>
+        // Returns the preferred number when it is free, otherwise the next free number, and marks it as used.
         protected static int ClaimNumber(int preferred, HashSet<int> used)
         {
             int number = preferred <= 0 || used.Contains(preferred) ? GetNextFreeNumber(used) : preferred;
@@ -252,17 +271,13 @@ namespace BH.Adapter.RFEM6
             }
         }
 
-        /// <summary>
-        /// Queues a converted RFEM object. The list is sent once via create_object_list.
-        /// </summary>
+        // Queues a converted RFEM object. The list is sent once via create_object_list.
         protected void CreateObject(IMessage obj)
         {
             EnqueueCreate(obj);
         }
 
-        /// <summary>
-        /// Queues converted RFEM objects. The mixed list is sent once via create_object_list.
-        /// </summary>
+        // Queues converted RFEM objects. The mixed list is sent once via create_object_list.
         protected void CreateObjectList(IEnumerable<IMessage> objects)
         {
             EnqueueCreate(objects);
@@ -286,12 +301,10 @@ namespace BH.Adapter.RFEM6
             }
         }
 
-        /// <summary>
-        /// Sends the queued objects the same way as the Dlubal C# cantilever example:
-        /// one List&lt;IMessage&gt; into create_object_list. If that call is rejected
-        /// (common with Dlubal.Api.NetFramework 2.14.x), create each object with
-        /// create_object in the same order.
-        /// </summary>
+        // Sends the queued objects the same way as the Dlubal C# cantilever example:
+        // one List<IMessage> into create_object_list. If that call is rejected
+        // (common with Dlubal.Api.NetFramework 2.14.x), create each object with
+        // create_object in the same order.
         protected void FlushCreateQueue()
         {
             List<IMessage> objectList = new List<IMessage>();
@@ -349,9 +362,7 @@ namespace BH.Adapter.RFEM6
             return (obj.GetType(), GetIntProperty(obj, "LoadCase"), GetObjectNumber(obj));
         }
 
-        /// <summary>
-        /// Keys of objects of the given types that are in the model right now, read without the push snapshot.
-        /// </summary>
+        // Keys of objects of the given types that are in the model right now, read without the push snapshot.
         private HashSet<(Type, int, int)> ExistingObjectKeys(IEnumerable<IMessage> objects)
         {
             List<IMessage> templates = objects.GroupBy(o => o.GetType()).Select(g => (IMessage)Activator.CreateInstance(g.Key)).ToList();

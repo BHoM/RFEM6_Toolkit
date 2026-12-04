@@ -25,9 +25,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using BH.oM.Base;
+using BH.oM.Spatial.ShapeProfiles;
 using BH.oM.Structure.MaterialFragments;
 using BH.oM.Structure.SectionProperties;
-using BH.oM.Spatial.ShapeProfiles;
 using EngineQuery = BH.Engine.Adapters.RFEM6.Query;
 
 namespace BH.Adapter.RFEM6
@@ -179,6 +179,24 @@ namespace BH.Adapter.RFEM6
             return match as IMaterialFragment;
         }
 
+        // Section integration can throw for degenerate profiles. Returning null lets the caller fall back to the library match or an ExplicitSection.
+        private static ISectionProperty SectionFromProfile(IProfile profile, IMaterialFragment sectionMaterial, string displayName)
+        {
+            try
+            {
+                return BH.Engine.Structure.Create.GenericSectionFromProfile(profile, sectionMaterial, displayName);
+            }
+            catch (Exception ex)
+            {
+                BH.Engine.Base.Compute.RecordWarning($"The section properties of the RFEM6 section {displayName} could not be computed from its {profile.GetType().Name} ({ex.GetType().Name}: {ex.Message}). It will be read from the BHoM library or as ExplicitSection instead.");
+                return null;
+            }
+        }
+
+        /***************************************************/
+        /**** Public Methods                            ****/
+        /***************************************************/
+
         public static ISectionProperty TryCreateSectionFromParametricRfemName(
             string rfemSectionName,
             IMaterialFragment sectionMaterial)
@@ -190,70 +208,66 @@ namespace BH.Adapter.RFEM6
 
             if (EngineQuery.TryParseRfemISectionName(
                     rfemSectionName,
-                    out double heightMetres,
-                    out double widthMetres,
-                    out double webThicknessMetres,
-                    out double flangeThicknessMetres,
-                    out double rootRadiusMetres,
-                    out double toeRadiusMetres))
+                    out double height,
+                    out double width,
+                    out double webThickness,
+                    out double flangeThickness,
+                    out double rootRadius,
+                    out double toeRadius))
             {
                 ISectionProfile profile = BH.Engine.Spatial.Create.ISectionProfile(
-                    heightMetres,
-                    widthMetres,
-                    webThicknessMetres,
-                    flangeThicknessMetres,
-                    rootRadiusMetres,
-                    toeRadiusMetres);
+                    height,
+                    width,
+                    webThickness,
+                    flangeThickness,
+                    rootRadius,
+                    toeRadius);
 
                 if (profile == null)
                     return null;
 
-                return BH.Engine.Structure.Create.GenericSectionFromProfile(profile, sectionMaterial, displayName);
+                return SectionFromProfile(profile, sectionMaterial, displayName);
             }
 
             if (EngineQuery.TryParseRfemRhsSectionName(
                     rfemSectionName,
-                    out heightMetres,
-                    out widthMetres,
-                    out double thicknessMetres,
-                    out double outerRadiusMetres,
-                    out double innerRadiusMetres))
+                    out height,
+                    out width,
+                    out double thickness,
+                    out double outerRadius,
+                    out double innerRadius))
             {
                 BoxProfile profile = BH.Engine.Spatial.Create.BoxProfile(
-                    heightMetres,
-                    widthMetres,
-                    thicknessMetres,
-                    outerRadiusMetres,
-                    innerRadiusMetres);
+                    height,
+                    width,
+                    thickness,
+                    outerRadius,
+                    innerRadius);
 
                 if (profile == null)
                     return null;
 
-                return BH.Engine.Structure.Create.GenericSectionFromProfile(profile, sectionMaterial, displayName);
+                return SectionFromProfile(profile, sectionMaterial, displayName);
             }
 
             if (!EngineQuery.TryParseParametricRfemSectionName(
                     rfemSectionName,
-                    out double rectWidthMetres,
-                    out double rectHeightMetres,
-                    out double diameterMetres))
+                    out double rectWidth,
+                    out double rectHeight,
+                    out double diameter))
                 return null;
 
-            ISectionProperty section;
+            // RFEM R_M1 is breadth/height (b/h). BHoM RectangleProfile is (height, width).
+            IProfile parametricProfile = diameter > 0
+                ? (IProfile)BH.Engine.Spatial.Create.CircleProfile(diameter)
+                : BH.Engine.Spatial.Create.RectangleProfile(rectHeight, rectWidth);
 
-            if (diameterMetres > 0)
-            {
-                IProfile profile = BH.Engine.Spatial.Create.CircleProfile(diameterMetres);
-                section = BH.Engine.Structure.Create.GenericSectionFromProfile(profile, sectionMaterial, displayName);
-            }
-            else
-            {
-                // RFEM R_M1 is breadth/height (b/h). BHoM RectangleProfile is (height, width).
-                IProfile profile = BH.Engine.Spatial.Create.RectangleProfile(rectHeightMetres, rectWidthMetres);
-                section = BH.Engine.Structure.Create.GenericSectionFromProfile(profile, sectionMaterial, displayName);
-            }
+            if (parametricProfile == null)
+                return null;
 
-            return section;
+            return SectionFromProfile(parametricProfile, sectionMaterial, displayName);
         }
+
+        /***************************************************/
     }
 }

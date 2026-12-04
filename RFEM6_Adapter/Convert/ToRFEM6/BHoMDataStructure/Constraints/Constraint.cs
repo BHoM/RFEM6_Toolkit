@@ -107,9 +107,7 @@ namespace BH.Adapter.RFEM6
             return rfHinge;
         }
 
-        /// <summary>
-        /// RFEM stiffness per DOF in the order X, Y, Z, XX, YY, ZZ: fixed is infinite, free is zero, springs keep their stiffness.
-        /// </summary>
+        // RFEM stiffness per DOF in the order X, Y, Z, XX, YY, ZZ: fixed is infinite, free is zero, springs keep their stiffness.
         public static double[] ToRFEM6Stiffnesses(this Constraint6DOF constraint)
         {
             return new double[]
@@ -153,9 +151,7 @@ namespace BH.Adapter.RFEM6
             return rfType;
         }
 
-        /// <summary>
-        /// Line releases in RFEM use u_x, u_y, u_z and φ_x (see LineReleaseType in the Dlubal API).
-        /// </summary>
+        // Line releases in RFEM use u_x, u_y, u_z and φ_x (see LineReleaseType in the Dlubal API).
         public static double[] ToRFEM6LineReleaseStiffnesses(this Constraint4DOF release)
         {
             return new double[]

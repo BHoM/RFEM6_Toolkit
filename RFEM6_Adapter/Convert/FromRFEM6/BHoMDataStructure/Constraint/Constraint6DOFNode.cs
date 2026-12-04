@@ -74,9 +74,7 @@ namespace BH.Adapter.RFEM6
             return rfemHinge;
         }
 
-        /// <summary>
-        /// Uses the RFEM user-defined support name when <paramref name="userDefinedNameEnabled"/> is set; otherwise leaves BHoM <see cref="Constraint6DOF.Name"/> empty.
-        /// </summary>
+        // Uses the RFEM user-defined support name when userDefinedNameEnabled is set; otherwise leaves BHoM Constraint6DOF.Name empty.
         private static string ConstraintNameFromRfem(string name, bool userDefinedNameEnabled)
         {
             if (!userDefinedNameEnabled || string.IsNullOrWhiteSpace(name))
@@ -85,9 +83,7 @@ namespace BH.Adapter.RFEM6
             return name.Trim();
         }
 
-        /// <summary>
-        /// Infinite stiffness is fixed, zero is free and anything else is a spring with that stiffness.
-        /// </summary>
+        // Infinite stiffness is fixed, zero is free and anything else is a spring with that stiffness.
         private static Constraint6DOF FromRFEMStiffnesses(string name, double x, double y, double z, double xx, double yy, double zz)
         {
             return new Constraint6DOF

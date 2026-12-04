@@ -198,6 +198,7 @@ namespace BH.Adapter.RFEM6
         private bool m_isBatchCreate = false;
         // RFEM objects read once per Push/Pull, keyed by RFEM type. Values are IMessage, typed as object for the same reason.
         private readonly Dictionary<Type, List<object>> m_modelSnapshot = new Dictionary<Type, List<object>>();
+        private double? m_gravitationalAcceleration = null;
 
         /***************************************************/
         /**** Public  Fields                           ****/
@@ -328,10 +329,8 @@ namespace BH.Adapter.RFEM6
             return new ApplicationRfem(port: port, apiKeyName: apiKeyName);
         }
 
-        /// <summary>
-        /// Creates %LocalAppData%\Dlubal\api\config.ini with an empty default key entry when missing.
-        /// Does not overwrite an existing file.
-        /// </summary>
+        // Creates %LocalAppData%\Dlubal\api\config.ini with an empty default key entry when missing.
+        // Does not overwrite an existing file.
         private static void EnsureDlubalApiConfigIni()
         {
             try
@@ -411,15 +410,6 @@ namespace BH.Adapter.RFEM6
                 string modelName = $"New_Model_{dateTimeSignature}";
                 return m_Application.create_model(name: modelName);
             }
-        }
-
-        protected static int GetNextFreeNumber(HashSet<int> usedNumbers)
-        {
-            int number = usedNumbers == null || usedNumbers.Count == 0 ? 1 : usedNumbers.Max() + 1;
-            while (usedNumbers != null && usedNumbers.Contains(number))
-                number++;
-
-            return number;
         }
 
         private static int GetObjectNumber(Google.Protobuf.IMessage obj)

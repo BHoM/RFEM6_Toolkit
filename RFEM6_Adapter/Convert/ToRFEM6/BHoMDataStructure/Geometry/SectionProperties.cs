@@ -161,9 +161,7 @@ namespace BH.Adapter.RFEM6
             return crossSectionNameSet.Contains(bhSecNameAbrev);
         }
 
-        /// <summary>
-        /// RFEM fabricated I and RHS names. Length segments are millimetres; BHoM profile dimensions are metres.
-        /// </summary>
+        // RFEM fabricated I and RHS names. Length segments are millimetres; BHoM profile dimensions are metres.
         private static string RfemProfileSectionName(ISectionProperty bhSection)
         {
             if (!(bhSection is IBHoMObject sectionObject))
@@ -173,7 +171,7 @@ namespace BH.Adapter.RFEM6
             {
                 if (profileObject is ISectionProfile iSection)
                 {
-                    return BH.Engine.Adapters.RFEM6.Compute.RfemISectionNameFromMetres(
+                    return BH.Engine.Adapters.RFEM6.Compute.RfemISectionName(
                         iSection.Height,
                         iSection.Width,
                         iSection.WebThickness,
@@ -184,7 +182,7 @@ namespace BH.Adapter.RFEM6
 
                 if (profileObject is BoxProfile boxSection)
                 {
-                    return BH.Engine.Adapters.RFEM6.Compute.RfemRhsSectionNameFromMetres(
+                    return BH.Engine.Adapters.RFEM6.Compute.RfemRhsSectionName(
                         boxSection.Height,
                         boxSection.Width,
                         boxSection.Thickness,
@@ -229,10 +227,8 @@ namespace BH.Adapter.RFEM6
             return false;
         }
 
-        /// <summary>
-        /// RFEM parametric rectangle and circle names (M1 = material group 1 in RFEM). X and Y are in millimetres; BHoM lengths are in metres.
-        /// Rectangle: R_M1 b/h (breadth = Width, height = Height). Circle: CIRCLE_M1 diameter.
-        /// </summary>
+        // RFEM parametric rectangle and circle names (M1 = material group 1 in RFEM). X and Y are in millimetres; BHoM lengths are in metres.
+        // Rectangle: R_M1 b/h (breadth = Width, height = Height). Circle: CIRCLE_M1 diameter.
         private static string ParametricRfemSectionName(ISectionProperty bhSection)
         {
             if (bhSection == null || (IsStandardSteelSection(bhSection) && !string.IsNullOrWhiteSpace(bhSection.Name)))
@@ -270,9 +266,9 @@ namespace BH.Adapter.RFEM6
             return null;
         }
 
-        private static int LengthMillimetres(double lengthMetres)
+        private static int LengthMillimetres(double length)
         {
-            return (int)Math.Round(lengthMetres * 1000);
+            return (int)Math.Round(BH.Engine.Units.Convert.ToMillimetre(length));
         }
 
         private static void SectionDimensions(ISectionProperty section, out double? width, out double? height, out double? diameter)
@@ -295,9 +291,7 @@ namespace BH.Adapter.RFEM6
             }
         }
 
-        /// <summary>
-        /// BHoM <see cref="ConcreteSection"/> and similar types store dimensions on <c>SectionProfile</c>; <see cref="GenericSection"/> uses <c>Profile</c>.
-        /// </summary>
+        // BHoM ConcreteSection and similar types store dimensions on SectionProfile; GenericSection uses Profile.
         private static IEnumerable<IBHoMObject> SectionProfiles(IBHoMObject section)
         {
             object sectionProfile = BH.Engine.Base.Query.PropertyValue(section, "SectionProfile");

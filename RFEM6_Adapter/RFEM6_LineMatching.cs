@@ -33,11 +33,7 @@ namespace BH.Adapter.RFEM6
 {
     public partial class RFEM6Adapter
     {
-        private const double LineMatchTolerance = 0.003;
-
-        /// <summary>
-        /// Finds the RFEM line number whose geometry best matches the target (model lines and lines queued in this push).
-        /// </summary>
+        // Finds the RFEM line number whose geometry best matches the target (model lines and lines queued in this push).
         protected int FindBestMatchingLineNumber(RFEMLine target)
         {
             if (target?.Curve == null)
@@ -58,7 +54,7 @@ namespace BH.Adapter.RFEM6
                     best = (candidate.No, distance);
             }
 
-            if (best == null || best.Value.Distance > LineMatchTolerance)
+            if (best == null || best.Value.Distance > Tolerance.MacroDistance)
             {
                 BH.Engine.Base.Compute.RecordError("No RFEM line was found that matches the edge curve closely enough to assign a line support or line release.");
                 return 0;

@@ -33,8 +33,6 @@ namespace BH.Adapter.RFEM6
 {
     public class RFEMPointComparer : IEqualityComparer<Point>
     {
-        private const double Tolerance = 0.00001;
-
         /***************************************************/
         /**** Constructors                              ****/
         /***************************************************/
@@ -58,11 +56,11 @@ namespace BH.Adapter.RFEM6
             if (point1 == null || point2 == null)
                 return false;
 
-            if (Math.Abs(point1.X - point2.X) > Tolerance)
+            if (Math.Abs(point1.X - point2.X) > Tolerance.Distance)
                 return false;
-            if (Math.Abs(point1.Y - point2.Y) > Tolerance)
+            if (Math.Abs(point1.Y - point2.Y) > Tolerance.Distance)
                 return false;
-            if (Math.Abs(point1.Z - point2.Z) > Tolerance)
+            if (Math.Abs(point1.Z - point2.Z) > Tolerance.Distance)
                 return false;
 
             return true;
@@ -91,7 +89,7 @@ namespace BH.Adapter.RFEM6
 
         private static int Quantise(double coordinate)
         {
-            return (int)Math.Round(coordinate / Tolerance);
+            return ((long)Math.Round(coordinate / Tolerance.Distance)).GetHashCode();
         }
 
 

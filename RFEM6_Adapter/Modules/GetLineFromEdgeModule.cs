@@ -34,8 +34,6 @@ namespace BH.Adapter.RFEM6
     [Description("Builds RFEM lines for panel and opening edges: straight segments, polylines split per segment, arcs and circles.")]
     public class GetLineFromEdgeModule : IGetDependencyModule<Edge, RFEMLine>
     {
-        private const double PositionTolerance = 1e-4;
-
         public IEnumerable<RFEMLine> GetDependencies(IEnumerable<Edge> objects)
         {
             List<RFEMLine> lines = new List<RFEMLine>();
@@ -97,16 +95,14 @@ namespace BH.Adapter.RFEM6
             }
         }
 
-        /// <summary>
-        /// RFEM opening and surface boundaries use one line per straight segment. A closed polyline drops its repeated closing point.
-        /// </summary>
+        // RFEM opening and surface boundaries use one line per straight segment. A closed polyline drops its repeated closing point.
         private static List<RFEMLine> PolylineSegments(Polyline polyline)
         {
             List<Point> points = polyline.ControlPoints?.ToList() ?? new List<Point>();
             if (points.Count < 2)
                 return new List<RFEMLine>();
 
-            if (points.Count > 2 && points[0].Distance(points[points.Count - 1]) < PositionTolerance)
+            if (points.Count > 2 && points[0].Distance(points[points.Count - 1]) < Tolerance.MacroDistance)
                 points.RemoveAt(points.Count - 1);
 
             List<RFEMLine> segments = new List<RFEMLine>();

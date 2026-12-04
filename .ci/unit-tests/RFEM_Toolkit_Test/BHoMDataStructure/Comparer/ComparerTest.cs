@@ -258,7 +258,7 @@ namespace RFEM_Toolkit_Test.Comparer_Tests
         [Test]
         public void LineComparer_Test()
         {
-            ////Test equal Elements for equality////
+            // /Test equal Elements for equality////
 
             //Test Two Equal lines
             Assert.IsTrue(lineComparer.Equals(line0, line0));
@@ -275,7 +275,7 @@ namespace RFEM_Toolkit_Test.Comparer_Tests
             //test two Line and Polyline with identical geometry
             Assert.IsTrue(lineComparer.Equals(line0, line0Polyline));
 
-            ////Test unequal Elements for inequality////
+            // /Test unequal Elements for inequality////
 
             // Two two lines with a slightly differnt geometry, endpoint differs by 0.1 in Z
             Assert.IsFalse(lineComparer.Equals(line0, line0Mod));

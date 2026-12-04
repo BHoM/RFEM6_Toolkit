@@ -33,9 +33,7 @@ namespace BH.Engine.Adapters.RFEM6
         /**** Private Fields                            ****/
         /***************************************************/
 
-        /// <summary>
-        /// RFEM hot-rolled flag when BHoM does not specify hot or cold forming.
-        /// </summary>
+        // RFEM hot-rolled flag when BHoM does not specify hot or cold forming.
         private const string DefaultHotColdFlag = "H";
 
         /***************************************************/
@@ -43,31 +41,31 @@ namespace BH.Engine.Adapters.RFEM6
         /***************************************************/
 
         [Description("Builds an RFEM parametric I-section name from BHoM lengths in metres.")]
-        [Input("heightMetres", "Overall depth h between flange fibres.")]
-        [Input("widthMetres", "Flange width b.")]
-        [Input("webThicknessMetres", "Web thickness tw.")]
-        [Input("flangeThicknessMetres", "Flange thickness tf.")]
-        [Input("rootRadiusMetres", "Root fillet radius r1.")]
-        [Input("toeRadiusMetres", "Toe fillet radius r2.")]
+        [Input("height", "Overall depth h between flange fibres.")]
+        [Input("width", "Flange width b.")]
+        [Input("webThickness", "Web thickness tw.")]
+        [Input("flangeThickness", "Flange thickness tf.")]
+        [Input("rootRadius", "Root fillet radius r1.")]
+        [Input("toeRadius", "Toe fillet radius r2.")]
         [Output("rfemName", "RFEM cross-section name, for example I 300/200/10/14/12/8/H.")]
-        public static string RfemISectionNameFromMetres(
-            double heightMetres,
-            double widthMetres,
-            double webThicknessMetres,
-            double flangeThicknessMetres,
-            double rootRadiusMetres,
-            double toeRadiusMetres)
+        public static string RfemISectionName(
+            double height,
+            double width,
+            double webThickness,
+            double flangeThickness,
+            double rootRadius,
+            double toeRadius)
         {
-            return $"I {LengthMillimetresText(heightMetres)}/{LengthMillimetresText(widthMetres)}/{LengthMillimetresText(webThicknessMetres)}/{LengthMillimetresText(flangeThicknessMetres)}/{LengthMillimetresText(rootRadiusMetres)}/{LengthMillimetresText(toeRadiusMetres)}/{DefaultHotColdFlag}";
+            return $"I {LengthMillimetresText(height)}/{LengthMillimetresText(width)}/{LengthMillimetresText(webThickness)}/{LengthMillimetresText(flangeThickness)}/{LengthMillimetresText(rootRadius)}/{LengthMillimetresText(toeRadius)}/{DefaultHotColdFlag}";
         }
 
         /***************************************************/
         /**** Private Methods                           ****/
         /***************************************************/
 
-        private static string LengthMillimetresText(double lengthMetres)
+        private static string LengthMillimetresText(double length)
         {
-            return ((int)Math.Round(lengthMetres * 1000)).ToString(CultureInfo.InvariantCulture);
+            return ((int)Math.Round(BH.Engine.Units.Convert.ToMillimetre(length))).ToString(CultureInfo.InvariantCulture);
         }
 
         /***************************************************/

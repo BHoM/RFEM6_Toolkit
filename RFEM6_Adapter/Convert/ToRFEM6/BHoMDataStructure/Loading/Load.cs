@@ -58,9 +58,7 @@ namespace BH.Adapter.RFEM6
             return rfLoad;
         }
 
-        /// <summary>
-        /// RFEM member loads act in one direction only, so each non-zero force and moment component becomes its own load.
-        /// </summary>
+        // RFEM member loads act in one direction only, so each non-zero force and moment component becomes its own load.
         public static List<RfLoads.MemberLoad> ToRFEM6(this BarUniformlyDistributedLoad bhLoad, IEnumerable<int> memberNos)
         {
             WarnProjectedLocal(bhLoad.Name, bhLoad.Axis, bhLoad.Projected);
@@ -102,9 +100,7 @@ namespace BH.Adapter.RFEM6
             return loads;
         }
 
-        /// <summary>
-        /// Area load limited to a polygon. The polygon must lie in a plane parallel to XY, XZ or YZ.
-        /// </summary>
+        // Area load limited to a polygon. The polygon must lie in a plane parallel to XY, XZ or YZ.
         public static List<RfLoads.FreePolygonLoad> ToRFEM6(this AreaUniformlyDistributedLoad bhLoad, Polygon polygon, IEnumerable<int> surfaceNos)
         {
             WarnProjectedLocal(bhLoad.Name, bhLoad.Axis, bhLoad.Projected);
@@ -160,9 +156,7 @@ namespace BH.Adapter.RFEM6
             return loads;
         }
 
-        /// <summary>
-        /// Free line loads carry forces only and are placed by their XY coordinates on the given surfaces.
-        /// </summary>
+        // Free line loads carry forces only and are placed by their XY coordinates on the given surfaces.
         public static List<RfLoads.FreeLineLoad> ToRFEM6FreeLineLoad(this GeometricalLineLoad bhLoad, IEnumerable<int> surfaceNos)
         {
             WarnProjectedLocal(bhLoad.Name, bhLoad.Axis, bhLoad.Projected);
@@ -263,9 +257,7 @@ namespace BH.Adapter.RFEM6
             return (T)Enum.Parse(typeof(T), name);
         }
 
-        /// <summary>
-        /// Axis index (0=X, 1=Y, 2=Z) and values of each component that is non-zero in either vector.
-        /// </summary>
+        // Axis index (0=X, 1=Y, 2=Z) and values of each component that is non-zero in either vector.
         private static List<(int Axis, double A, double B)> NonZeroComponents(Vector a, Vector b = null)
         {
             double[] va = a == null ? new double[3] : new[] { a.X, a.Y, a.Z };

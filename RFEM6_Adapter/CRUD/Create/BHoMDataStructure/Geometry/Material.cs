@@ -48,13 +48,7 @@ namespace BH.Adapter.RFEM6
         private bool QueueMaterials(IEnumerable<IMaterialFragment> materialFragments)
         {
             List<StructureCore.Material> existingMaterials = GetObjectList(new StructureCore.Material());
-            HashSet<int> usedNumbers = new HashSet<int>(existingMaterials.Select(m => m.No).Where(n => n > 0));
-
-            foreach (IMessage queued in m_createQueue)
-            {
-                if (queued is StructureCore.Material queuedMaterial && queuedMaterial.No > 0)
-                    usedNumbers.Add(queuedMaterial.No);
-            }
+            HashSet<int> usedNumbers = UsedNumbers<StructureCore.Material>();
 
             HashSet<string> libraryNames = new HashSet<string>(
                 BH.Engine.Library.Query.Library("Structure\\Materials").Select(m => m.Name).Where(n => n != null),
@@ -77,15 +71,11 @@ namespace BH.Adapter.RFEM6
                 {
                     bhMaterial.SetRFEM6ID(existingMaterial.No);
                     if (bhMaterial is IIsotropic isotropic && isotropic.YoungsModulus > 0 && !MaterialPropertiesMatch(existingMaterial, isotropic))
-                        UpdateObjectList(new List<IMessage> { isotropic.ToRFEM6UserDefined(existingMaterial.No) });
+                        UpdateObjectList(new List<IMessage> { isotropic.ToRFEM6UserDefined(existingMaterial.No, ModelGravitationalAcceleration()) });
                     continue;
                 }
 
-                int materialNo = bhMaterial.GetRFEM6ID();
-                if (materialNo <= 0 || usedNumbers.Contains(materialNo))
-                    materialNo = GetNextFreeNumber(usedNumbers);
-
-                usedNumbers.Add(materialNo);
+                int materialNo = ClaimNumber(bhMaterial.GetRFEM6ID(), usedNumbers);
                 bhMaterial.SetRFEM6ID(materialNo);
 
                 // C# cantilever: Name only. Keep a local ID for sections in this push;
@@ -100,7 +90,7 @@ namespace BH.Adapter.RFEM6
                 }
                 else
                 {
-                    rfMaterial = ((IIsotropic)bhMaterial).ToRFEM6UserDefined(sentNo);
+                    rfMaterial = ((IIsotropic)bhMaterial).ToRFEM6UserDefined(sentNo, ModelGravitationalAcceleration());
                 }
 
                 CreateObject(rfMaterial);
@@ -109,9 +99,7 @@ namespace BH.Adapter.RFEM6
             return true;
         }
 
-        /// <summary>
-        /// Number of the RFEM material with the same name, either in the model or queued in this push.
-        /// </summary>
+        // Number of the RFEM material with the same name, either in the model or queued in this push.
         private int FindMaterialNumber(IMaterialFragment material)
         {
             if (material == null)

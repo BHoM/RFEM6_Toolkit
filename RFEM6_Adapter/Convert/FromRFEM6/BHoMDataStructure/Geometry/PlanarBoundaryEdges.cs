@@ -31,11 +31,7 @@ namespace BH.Adapter.RFEM6
 {
     public static partial class Convert
     {
-        private const double BoundaryChainSnapTolerance = 0.003;
-
-        /// <summary>
-        /// Copies an edge so boundary orientation and snapping do not mutate shared pull cache edges used on other surfaces.
-        /// </summary>
+        // Copies an edge so boundary orientation and snapping do not mutate shared pull cache edges used on other surfaces.
         public static Edge CloneEdgeForBoundary(Edge source)
         {
             if (source == null)
@@ -76,11 +72,9 @@ namespace BH.Adapter.RFEM6
             return curve;
         }
 
-        /// <summary>
-        /// Projects panel or opening boundary edges onto a common plane, then orders, orients and snaps them into one closed chain.
-        /// BHoM joins edges with IJoin and requires exact end-to-start matches; small RFEM coordinate drift otherwise gives "not closed" / "not planar" errors.
-        /// The edge list is left in its original order and orientation if the edges do not form a single closed loop.
-        /// </summary>
+        // Projects panel or opening boundary edges onto a common plane, then orders, orients and snaps them into one closed chain.
+        // BHoM joins edges with IJoin and requires exact end-to-start matches; small RFEM coordinate drift otherwise gives "not closed" / "not planar" errors.
+        // The edge list is left in its original order and orientation if the edges do not form a single closed loop.
         public static void NormalisePlanarBoundaryEdges(this IList<Edge> edges, string ownerDescription = null, double tolerance = Tolerance.Distance)
         {
             if (edges == null || edges.Count == 0 || edges.Any(e => e?.Curve == null))
@@ -100,7 +94,7 @@ namespace BH.Adapter.RFEM6
             if (edges.Count == 1)
                 return;
 
-            double snapTolerance = Math.Max(tolerance, BoundaryChainSnapTolerance);
+            double snapTolerance = Math.Max(tolerance, Tolerance.MacroDistance);
 
             List<(Edge edge, ICurve curve)> chain = ChainBoundaryEdges(edges, snapTolerance);
             if (chain == null)

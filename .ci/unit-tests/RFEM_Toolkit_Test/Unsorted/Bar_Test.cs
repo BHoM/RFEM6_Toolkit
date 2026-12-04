@@ -116,11 +116,11 @@ namespace RFEM_Toolkit_Test
 
 
 
-            ////adapter.Push(new List<Panel>() { panel1 });
+            // /adapter.Push(new List<Panel>() { panel1 });
             //adapter.Push(new List<Panel>() { pNew });
 
-            ////Assert.IsTrue(panelComparer.Equals(panel1, panel2));
-            ////Assert.IsFalse(panelComparer.Equals(panel1, panel3));
+            // /Assert.IsTrue(panelComparer.Equals(panel1, panel2));
+            // /Assert.IsFalse(panelComparer.Equals(panel1, panel3));
 
 
         }

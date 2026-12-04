@@ -73,9 +73,7 @@ namespace BH.Adapter.RFEM6
             return true;
         }
 
-        /// <summary>
-        /// Numbers of existing RFEM objects keyed by their set of boundary lines, so a push does not create a second object on the same lines.
-        /// </summary>
+        // Numbers of existing RFEM objects keyed by their set of boundary lines, so a push does not create a second object on the same lines.
         private static Dictionary<string, int> ExistingByBoundary<T>(IEnumerable<T> objects, System.Func<T, int> number, System.Func<T, IEnumerable<int>> boundaryLines)
         {
             Dictionary<string, int> existing = new Dictionary<string, int>();
@@ -93,9 +91,7 @@ namespace BH.Adapter.RFEM6
             return string.Join(",", lineNos.Where(n => n > 0).Distinct().OrderBy(n => n));
         }
 
-        /// <summary>
-        /// Openings are created before panels but must reference the parent surface number in the same create batch.
-        /// </summary>
+        // Openings are created before panels but must reference the parent surface number in the same create batch.
         private void LinkOpeningsToSurface(IEnumerable<Opening> openings, int surfaceNo)
         {
             if (openings == null || surfaceNo <= 0)

@@ -163,14 +163,14 @@ namespace RFEM_Toolkit_Test.Elements
         {
             bool parsed = BH.Engine.Adapters.RFEM6.Query.TryParseParametricRfemSectionName(
                 rfemName,
-                out double widthMetres,
-                out double heightMetres,
-                out double diameterMetres);
+                out double width,
+                out double height,
+                out double diameter);
 
             Assert.IsTrue(parsed);
-            Assert.AreEqual(expectedWidth, widthMetres, 1e-9);
-            Assert.AreEqual(expectedHeight, heightMetres, 1e-9);
-            Assert.AreEqual(expectedDiameter, diameterMetres, 1e-9);
+            Assert.AreEqual(expectedWidth, width, 1e-9);
+            Assert.AreEqual(expectedHeight, height, 1e-9);
+            Assert.AreEqual(expectedDiameter, diameter, 1e-9);
         }
 
         [Test]
@@ -191,24 +191,24 @@ namespace RFEM_Toolkit_Test.Elements
         [Test]
         public void RfemISectionName_RoundTripMetres()
         {
-            string rfemName = BH.Engine.Adapters.RFEM6.Compute.RfemISectionNameFromMetres(0.3, 0.2, 0.01, 0.014, 0.012, 0.008);
+            string rfemName = BH.Engine.Adapters.RFEM6.Compute.RfemISectionName(0.3, 0.2, 0.01, 0.014, 0.012, 0.008);
             Assert.AreEqual("I 300/200/10/14/12/8/H", rfemName);
 
             Assert.IsTrue(BH.Engine.Adapters.RFEM6.Query.TryParseRfemISectionName(
                 rfemName,
-                out double heightMetres,
-                out double widthMetres,
-                out double webMetres,
-                out double flangeMetres,
-                out double rootMetres,
-                out double toeMetres));
+                out double height,
+                out double width,
+                out double web,
+                out double flange,
+                out double root,
+                out double toe));
 
-            Assert.AreEqual(0.3, heightMetres, 1e-9);
-            Assert.AreEqual(0.2, widthMetres, 1e-9);
-            Assert.AreEqual(0.01, webMetres, 1e-9);
-            Assert.AreEqual(0.014, flangeMetres, 1e-9);
-            Assert.AreEqual(0.012, rootMetres, 1e-9);
-            Assert.AreEqual(0.008, toeMetres, 1e-9);
+            Assert.AreEqual(0.3, height, 1e-9);
+            Assert.AreEqual(0.2, width, 1e-9);
+            Assert.AreEqual(0.01, web, 1e-9);
+            Assert.AreEqual(0.014, flange, 1e-9);
+            Assert.AreEqual(0.012, root, 1e-9);
+            Assert.AreEqual(0.008, toe, 1e-9);
         }
 
         [Test]
@@ -218,40 +218,40 @@ namespace RFEM_Toolkit_Test.Elements
 
             Assert.IsTrue(BH.Engine.Adapters.RFEM6.Query.TryParseRfemISectionName(
                 rfemName,
-                out double heightMetres,
-                out double widthMetres,
-                out double webMetres,
-                out double flangeMetres,
-                out double rootMetres,
-                out double toeMetres));
+                out double height,
+                out double width,
+                out double web,
+                out double flange,
+                out double root,
+                out double toe));
 
-            Assert.AreEqual(0.3514, heightMetres, 1e-9);
-            Assert.AreEqual(0.171, widthMetres, 1e-9);
-            Assert.AreEqual(0.007, webMetres, 1e-9);
-            Assert.AreEqual(0.0097, flangeMetres, 1e-9);
-            Assert.AreEqual(0.0102, rootMetres, 1e-9);
-            Assert.AreEqual(0, toeMetres, 1e-9);
+            Assert.AreEqual(0.3514, height, 1e-9);
+            Assert.AreEqual(0.171, width, 1e-9);
+            Assert.AreEqual(0.007, web, 1e-9);
+            Assert.AreEqual(0.0097, flange, 1e-9);
+            Assert.AreEqual(0.0102, root, 1e-9);
+            Assert.AreEqual(0, toe, 1e-9);
         }
 
         [Test]
         public void RfemRhsSectionName_RoundTripMetres()
         {
-            string rfemName = BH.Engine.Adapters.RFEM6.Compute.RfemRhsSectionNameFromMetres(0.75, 0.5, 0.015, 0.015, 0.012);
+            string rfemName = BH.Engine.Adapters.RFEM6.Compute.RfemRhsSectionName(0.75, 0.5, 0.015, 0.015, 0.012);
             Assert.AreEqual("RHS 750/500/15/15/12/H", rfemName);
 
             Assert.IsTrue(BH.Engine.Adapters.RFEM6.Query.TryParseRfemRhsSectionName(
                 rfemName,
-                out double heightMetres,
-                out double widthMetres,
-                out double thicknessMetres,
-                out double outerMetres,
-                out double innerMetres));
+                out double height,
+                out double width,
+                out double thickness,
+                out double outer,
+                out double inner));
 
-            Assert.AreEqual(0.75, heightMetres, 1e-9);
-            Assert.AreEqual(0.5, widthMetres, 1e-9);
-            Assert.AreEqual(0.015, thicknessMetres, 1e-9);
-            Assert.AreEqual(0.015, outerMetres, 1e-9);
-            Assert.AreEqual(0.012, innerMetres, 1e-9);
+            Assert.AreEqual(0.75, height, 1e-9);
+            Assert.AreEqual(0.5, width, 1e-9);
+            Assert.AreEqual(0.015, thickness, 1e-9);
+            Assert.AreEqual(0.015, outer, 1e-9);
+            Assert.AreEqual(0.012, inner, 1e-9);
         }
     }
 }
