@@ -59,7 +59,7 @@ namespace BH.Adapter.RFEM6
                 {typeof(Point), new List<Type> { typeof(Node) } },
                 {typeof(ISectionProperty), new List<Type> { typeof(IMaterialFragment) } },
                 {typeof(ISurfaceProperty), new List<Type> { typeof(IMaterialFragment) } },
-                {typeof(Bar), new List<Type> { typeof(ISectionProperty), typeof(RFEMLine)} },
+                {typeof(Bar), new List<Type> { typeof(ISectionProperty), typeof(RFEMLine), typeof(Node)} },
                 {typeof(RFEMLine), new List<Type> {typeof(Node) } },
                 {typeof(Edge), new List<Type> { typeof(RFEMLine) } },
                 {typeof(Opening), new List<Type> { typeof(Edge) } },
@@ -78,6 +78,7 @@ namespace BH.Adapter.RFEM6
 
             BH.Adapter.Modules.Structure.ModuleLoader.LoadModules(this);
             this.AdapterModules.Add(new GetLineFromBarModule());
+            this.AdapterModules.Add(new GetNodesFromBarModule());
             this.AdapterModules.Add(new GetLineFromEdgeModule());
             this.AdapterModules.Add(new GetPanelFreomAreaUniformlyDistributedLoadModule());
 
@@ -89,7 +90,7 @@ namespace BH.Adapter.RFEM6
             return new Dictionary<Type, object>
             {
                 {typeof(Bar), new BarEndNodesDistanceComparer(3) },
-                {typeof(Node), new RFEMNodalComparer() },
+                {typeof(Node), new NodeDistanceComparer(3) },
                 {typeof(ISectionProperty), new RFEMSectionComparer() },
                 {typeof(IMaterialFragment), new NameOrDescriptionComparer() },
                 {typeof(ISurfaceProperty), new RFEMSurfacePropertyComparer() },

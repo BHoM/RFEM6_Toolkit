@@ -61,21 +61,6 @@ namespace BH.Adapter.RFEM6
             }
             int reusedCount = 0;
 
-            List<Node> nodesOnMembers = new List<Node>();
-            foreach (Bar bar in bhBars)
-            {
-                RFEMMemberData memberData = bar?.FindFragment<RFEMMemberData>();
-                if (memberData == null)
-                    continue;
-                if (memberData.RotationHelpNode != null)
-                    nodesOnMembers.Add(memberData.RotationHelpNode);
-                if (memberData.NodesOnMember == null)
-                    continue;
-                nodesOnMembers.AddRange(memberData.NodesOnMember.Where(node => node != null));
-            }
-            if (nodesOnMembers.Count > 0)
-                QueueNodes(nodesOnMembers);
-
             foreach (Bar bhBar in bhBars)
             {
                 if (bhBar.Start == null || bhBar.End == null)
