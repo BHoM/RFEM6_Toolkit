@@ -28,7 +28,8 @@ Every RFEM read counts against your Dlubal API request quota, so each tool reads
 - Windows, RFEM 6.15 with its API server running (default port 9000).
 - A Dlubal API key in `%LocalAppData%\Dlubal\api\config.ini` (`[api_keys]`, entry `default`). The BHoM RFEM6 adapter uses the same file.
 - [uv](https://docs.astral.sh/uv/). Python is installed by uv.
-- `dlubal.api` must match the RFEM minor version (2.15.x for RFEM 6.15, as the BHoM RFEM6 adapter uses). Change the pin in `pyproject.toml` when RFEM is updated; the client warns on stderr when the versions differ.
+- `dlubal.api` must match the API version of the installed RFEM build exactly (RFEM 6.15.0007 serves 2.15.7; 2.15.13 numbers `ObjectType` differently and drops member fields). Change the pin in `pyproject.toml` when RFEM is updated. On a mismatch every tool response carries a `warning`.
+- RFEM serves one API client at a time. The server connects for each call and disconnects straight after, so the BHoM adapter and scripts can connect between calls. If another client holds RFEM, the tool error says so.
 
 ## Install
 
@@ -48,6 +49,7 @@ Optional environment variables:
 |---|---|---|
 | `RFEM_MCP_PORT` | `9000` | Port of the RFEM API server |
 | `RFEM_MCP_API_KEY_NAME` | `default` entry | Name of another key in `config.ini` |
+| `RFEM_MCP_KEEP_ALIVE` | `0` | Seconds to keep the RFEM connection open after a call (0 = disconnect at once). Each new connection makes one extra `get_application_info` call (the client's version check). |
 
 ## Develop
 

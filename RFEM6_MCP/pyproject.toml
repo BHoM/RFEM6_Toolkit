@@ -7,8 +7,9 @@ license = { text = "LGPL-3.0-or-later" }
 requires-python = ">=3.12"
 dependencies = [
     "mcp>=2.2,<3",
-    # Keep the minor version equal to the RFEM release (2.15.x <-> RFEM 6.15).
-    "dlubal.api>=2.15,<2.16",
+    # Pin to the API version the installed RFEM build serves (RFEM 6.15.0007 -> 2.15.7). With another
+    # build, the client misreads or drops fields; the server then adds a "warning" to every response.
+    "dlubal.api==2.15.7",
 ]
 
 [project.scripts]

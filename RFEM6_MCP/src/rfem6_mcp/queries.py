@@ -28,6 +28,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
+from .connection import client_version
 from .naming import object_type_name, resolve_object_type
 from .tables import frame, sig
 
@@ -57,7 +58,7 @@ def model_info(app: Any) -> dict[str, Any]:
     info, err = _try(app.get_application_info)
     if info is not None:
         out["application"] = {"name": info.name, "version": info.version, "full_version": info.full_version,
-                              "language": info.language_name}
+                              "language": info.language_name, "dlubal_api_client": client_version()}
     elif err:
         errors["application"] = err
 
@@ -94,12 +95,24 @@ def model_info(app: Any) -> dict[str, Any]:
 def count_objects(app: Any, object_types: list[str] | None = None) -> dict[str, Any]:
     """1 API request: every object id in the model, counted by type."""
     ids = app.get_object_id_list()
-    counts = Counter(object_type_name(i.object_type).lower() for i in ids.object_id)
+    counts: Counter[str] = Counter()
+    unknown: Counter[int] = Counter()
+    for i in ids.object_id:
+        try:
+            counts[object_type_name(i.object_type).lower()] += 1
+        except ValueError:  # a type this dlubal.api client does not know (client older or newer than RFEM)
+            unknown[int(i.object_type)] += 1
     if object_types:
         wanted = [object_type_name(resolve_object_type(t)).lower() for t in object_types]
         counts = Counter({t: counts.get(t, 0) for t in wanted})
+        unknown.clear()
     ordered = dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
-    return {"total": sum(ordered.values()), "counts": ordered}
+    out: dict[str, Any] = {"total": sum(ordered.values()), "counts": ordered}
+    if unknown:
+        out["unknown_object_types"] = {str(k): v for k, v in sorted(unknown.items())}
+        out["unknown_note"] = ("ObjectType values the installed dlubal.api client has no name for, with their counts; "
+                               "not in total. The client and RFEM versions probably differ.")
+    return out
 
 
 def list_loadings(app: Any, limit: int = 200) -> dict[str, Any]:

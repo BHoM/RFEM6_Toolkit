@@ -67,6 +67,10 @@ class FakeApp:
     def __init__(self, fail: set[str] | None = None):
         self.calls: list[tuple[str, Any]] = []
         self.fail = fail or set()
+        self.extra_types: list[int] = []  # raw ObjectType values added to get_object_id_list
+
+    def close_connection(self):
+        self._record("close_connection")
 
     def _record(self, name: str, *args: Any) -> None:
         self.calls.append((name, args))
@@ -98,6 +102,7 @@ class FakeApp:
         self._record("get_object_id_list", object_type)
         ids = [ObjectId(no=n, object_type=ObjectType.OBJECT_TYPE_NODE) for n in range(1, 5)]
         ids += [ObjectId(no=n, object_type=ObjectType.OBJECT_TYPE_MEMBER) for n in range(1, 4)]
+        ids += [ObjectId(no=n, object_type=t) for n, t in enumerate(self.extra_types, 1)]
         return ObjectIdList(object_id=ids)
 
     def get_object_table(self, object_type, use_current_units=False, loading=None):

@@ -34,3 +34,22 @@ class RfemNotAvailableError(RfemError):
 
 class ReadOnlyViolation(RfemError):
     """A tool tried to call an API method outside the read-only allowlist."""
+
+
+ONE_CLIENT = (
+    "RFEM accepts only one API client at a time, and another one is connected now (for example the BHoM RFEM6 "
+    "adapter in Grasshopper, or a Python script using dlubal.api). Disconnect that client and call again; this "
+    "server connects only for the length of each call."
+)
+
+
+def describe_grpc_failure(code: str | None, detail: str) -> str | None:
+    """A clear message for gRPC failures the user can fix, or None. `code` is a status name or a whole error text."""
+    code, low = code or "", detail.lower()
+    if "already connected" in low or "another client" in low:
+        return f"{ONE_CLIENT} RFEM said: {detail}"
+    if "RESOURCE_EXHAUSTED" in code:
+        return ("RFEM refused the request (RESOURCE_EXHAUSTED): either another API client is connected (RFEM serves "
+                "one at a time) or the Dlubal API request quota is used up (model_info shows it). "
+                f"RFEM said: {detail}")
+    return None

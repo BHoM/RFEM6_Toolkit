@@ -159,32 +159,102 @@ def test_list_loadings():
 
 # ---- connection and error mapping ----
 
-def test_connection_attaches_once_and_resets():
+def test_count_objects_skips_unknown_types():
+    fake, ro = app()
+    fake.extra_types = [99999, 99999]  # values this client's ObjectType enum has no name for
+    out = queries.count_objects(ro)
+    assert out["total"] == 7 and out["counts"] == {"node": 4, "member": 3}
+    assert out["unknown_object_types"] == {"99999": 2}
+
+
+def test_connection_releases_after_each_call():
     made = []
-    conn = Connection(attach=lambda: made.append(FakeApp()) or made[-1])
-    conn.app(); conn.app()
-    assert len(made) == 1
-    conn.reset(); conn.app()
+    conn = Connection(attach=lambda: made.append(FakeApp()) or made[-1], keep_alive=0)
+    with conn.session() as ro:
+        ro.get_application_info()
+        assert conn.is_open
+    assert not conn.is_open
+    assert [c[0] for c in made[0].calls] == ["get_application_info", "close_connection"]
+    with conn.session():
+        pass
     assert len(made) == 2
+
+
+def test_connection_keep_alive_reuses_then_closes():
+    import time
+    made = []
+    conn = Connection(attach=lambda: made.append(FakeApp()) or made[-1], keep_alive=0.2)
+    with conn.session():
+        pass
+    with conn.session():
+        pass
+    assert len(made) == 1 and conn.is_open
+    time.sleep(0.5)
+    assert not conn.is_open
+    assert made[0].calls[-1][0] == "close_connection"
+
+
+def test_connection_keeps_version_warning():
+    conn = Connection(attach=lambda: (FakeApp(), "mismatch"), keep_alive=0)
+    with conn.session():
+        pass
+    assert conn.version_warning == "mismatch"
+
+
+def test_version_warning_from_client_notice():
+    from rfem6_mcp.connection import version_warning
+    printed = ("\x1b[93mWARNING:\x1b[0m\nVersion mismatch between dlubal.api client package \x1b[91m2.15.13\x1b[0m "
+               "and server application RFEM 6.\nTo ensure full compatibility, please use the client version 2.15.7.\n")
+    assert "dlubal.api==2.15.7" in version_warning(printed)
+    assert version_warning("") is None
+
+
+class _GrpcError(Exception):
+    def __init__(self, code, detail):
+        self._code, self._detail = code, detail
+
+    def code(self):
+        return SimpleNamespace(name=self._code)
+
+    def details(self):
+        return self._detail
+
+
+def _fake_session(monkeypatch, server, resets):
+    import contextlib
+    monkeypatch.setattr(server._connection, "session", lambda: contextlib.nullcontext("app"))
+    monkeypatch.setattr(server._connection, "reset", lambda: resets.append(1))
+    monkeypatch.setattr(server._connection, "version_warning", None)
 
 
 def test_unavailable_resets_connection(monkeypatch):
     from rfem6_mcp import server
-
-    class Unavailable(Exception):
-        def code(self):
-            return SimpleNamespace(name="UNAVAILABLE")
-
-        def details(self):
-            return "connection refused"
-
     resets = []
-    monkeypatch.setattr(server._connection, "app", lambda: "app")
-    monkeypatch.setattr(server._connection, "reset", lambda: resets.append(1))
+    _fake_session(monkeypatch, server, resets)
 
     def boom(_):
-        raise Unavailable()
+        raise _GrpcError("UNAVAILABLE", "connection refused")
 
     with pytest.raises(RfemNotAvailableError, match="not reachable.*connection refused"):
         server.run_query(boom)
     assert resets == [1]
+
+
+def test_another_client_connected_is_explained(monkeypatch):
+    from rfem6_mcp import server
+    resets = []
+    _fake_session(monkeypatch, server, resets)
+
+    def boom(_):
+        raise _GrpcError("RESOURCE_EXHAUSTED", "Another client is already connected")
+
+    with pytest.raises(RfemError, match="only one API client at a time"):
+        server.run_query(boom)
+    assert resets == [1]
+
+
+def test_version_warning_added_to_result(monkeypatch):
+    from rfem6_mcp import server
+    _fake_session(monkeypatch, server, [])
+    monkeypatch.setattr(server._connection, "version_warning", "mismatch")
+    assert server.run_query(lambda _: {"a": 1}) == {"warning": "mismatch", "a": 1}

@@ -36,7 +36,7 @@ from mcp.types import ToolAnnotations
 
 from . import naming, queries, tables
 from .connection import Connection, Worker
-from .errors import RfemError, RfemNotAvailableError
+from .errors import RfemError, RfemNotAvailableError, describe_grpc_failure
 
 INSTRUCTIONS = (
     "Access to the model open in Dlubal RFEM 6 on this machine (the active model), through the Dlubal gRPC API. "
@@ -73,9 +73,14 @@ def _grpc_code(e: Exception) -> str | None:
 
 
 def run_query(query: Callable[..., dict[str, Any]], *args: Any) -> dict[str, Any]:
-    """Run on the worker thread: connect if needed, then run the query on the read-only app."""
+    """Run on the worker thread: connect, run the query on the read-only app, release the connection
+    (RFEM serves one API client at a time). A client/RFEM version mismatch is added as "warning"."""
     try:
-        return query(_connection.app(), *args)
+        with _connection.session() as app:
+            result = query(app, *args)
+        if _connection.version_warning and isinstance(result, dict):
+            result = {"warning": _connection.version_warning, **result}
+        return result
     except RfemNotAvailableError:
         _connection.reset()
         raise
@@ -85,6 +90,10 @@ def run_query(query: Callable[..., dict[str, Any]], *args: Any) -> dict[str, Any
         code = _grpc_code(e)
         details = getattr(e, "details", None)
         detail = details() if callable(details) else str(e)
+        known = describe_grpc_failure(code or str(e), detail or str(e))
+        if known:
+            _connection.reset()
+            raise RfemError(known) from e
         if code == "UNAVAILABLE":
             _connection.reset()
             raise RfemNotAvailableError(f"RFEM is not reachable (closed, or its API server stopped). {detail}") from e
