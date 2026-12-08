@@ -32,6 +32,7 @@ using BH.Engine.Geometry;
 using BH.Engine.Spatial;
 using BH.oM.Adapters.RFEM6;
 using BH.oM.Adapters.RFEM6.Fragments;
+using BH.oM.Adapters.RFEM6.Fragments.Enums;
 using BH.oM.Adapters.RFEM6.IntermediateDatastructure.Geometry;
 using StructureCore = Dlubal.Api.Rfem.StructureCore;
 
@@ -49,8 +50,10 @@ namespace BH.Adapter.RFEM6
                 && nodes.TryGetValue(member.RotationHelpNode, out helpNode)
                 && helpNode != null)
             {
-                // RFEM points the member's local z-axis at the help node. BHoM stores that same normal as OrientationAngle.
-                double helpAngle = OrientationFromHelpNode(node0, node1, helpNode);
+                // RFEM puts the help node in the member's local x-y plane (rotation plane XY) or x-z plane (XZ).
+                // BHoM stores the local z-axis as OrientationAngle.
+                bool helpNodeOnLocalY = member.RotationPlaneType != StructureCore.Member.Types.RotationPlaneType.RotationPlaneXz;
+                double helpAngle = OrientationFromHelpNode(node0, node1, helpNode, helpNodeOnLocalY);
                 if (!double.IsNaN(helpAngle))
                     orientationAngle = helpAngle;
             }
@@ -76,6 +79,7 @@ namespace BH.Adapter.RFEM6
                 {
                     MemberType = member.Type == StructureCore.Member.Types.Type.Rigid ? "Rigid" : "",
                     RotationHelpNode = helpNode,
+                    RotationPlane = member.RotationPlaneType == StructureCore.Member.Types.RotationPlaneType.RotationPlaneXz ? MemberRotationPlane.XZ : MemberRotationPlane.XY,
                     NodesOnMember = nodesOnMember,
                 });
             }
@@ -115,7 +119,8 @@ namespace BH.Adapter.RFEM6
         }
 
         // Project the help node onto the section plane and measure it the same way BHoM measures a bar normal.
-        private static double OrientationFromHelpNode(Node start, Node end, Node help)
+        // When the help node gives the local y-axis, the normal is x × y, a quarter turn further.
+        private static double OrientationFromHelpNode(Node start, Node end, Node help, bool helpNodeOnLocalY)
         {
             if (start?.Position == null || end?.Position == null || help?.Position == null)
                 return double.NaN;
@@ -130,6 +135,9 @@ namespace BH.Adapter.RFEM6
             Vector normal = toHelp - axis * (toHelp.DotProduct(axis) / lengthSquared);
             if (normal.Length() <= BH.oM.Geometry.Tolerance.Distance)
                 return double.NaN;
+
+            if (helpNodeOnLocalY)
+                normal = axis.CrossProduct(normal);
 
             return normal.OrientationAngleLinear(centreline);
         }
