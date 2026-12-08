@@ -23,7 +23,8 @@
 
 """Connect to the gRPC API server of the RFEM 6 instance running on this machine.
 
-The server never launches, closes, saves or edits RFEM.
+The server never launches or closes RFEM itself. What a tool may do with a model is decided by
+the guards in guard.py, which server.py wraps around the connected Application.
 
 RFEM's API server accepts one client at a time, so the connection is opened for each tool call
 and closed again straight after it (or after RFEM_MCP_KEEP_ALIVE idle seconds, if set). That
@@ -45,7 +46,6 @@ import threading
 from typing import Any, Callable, Iterator, TypeVar
 
 from .errors import RfemNotAvailableError, describe_grpc_failure
-from .guard import ReadOnlyApplication
 
 DEFAULT_PORT = 9000
 
@@ -137,7 +137,7 @@ def _close(raw: Any) -> None:
 class Connection:
     """Opens the Application for a call and releases it afterwards, because RFEM serves one client at a time.
 
-    `session()` yields the read-only app; on exit the connection closes at once (keep_alive 0, the default)
+    `session()` yields the connected Application (server.py wraps it in a guard); on exit the connection closes at once (keep_alive 0, the default)
     or after keep_alive idle seconds. `reset()` closes it now. `version_warning` holds the client/RFEM
     mismatch found on the last connect, if any.
     """
@@ -156,7 +156,7 @@ class Connection:
         return self._raw is not None
 
     @contextlib.contextmanager
-    def session(self) -> Iterator[ReadOnlyApplication]:
+    def session(self) -> Iterator[Any]:
         with self._lock:
             self._cancel_timer()
             self._busy = True
@@ -169,7 +169,7 @@ class Connection:
                 self._busy = False
                 raise
         try:
-            yield ReadOnlyApplication(raw)
+            yield raw
         finally:
             self._release()
 

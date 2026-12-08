@@ -21,6 +21,6 @@
 #
 
 
-"""Read-only MCP server for the Dlubal RFEM 6 model open on this machine."""
+"""MCP server to read and edit the Dlubal RFEM 6 models open on this machine."""
 
 __version__ = "0.1.0"

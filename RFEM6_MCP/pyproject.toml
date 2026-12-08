@@ -1,7 +1,7 @@
 [project]
 name = "rfem6-mcp"
 version = "0.1.0"
-description = "Read-only MCP server for the Dlubal RFEM 6 model open on this machine, through the Dlubal gRPC API."
+description = "MCP server to read and edit the Dlubal RFEM 6 models open on this machine, through the Dlubal gRPC API."
 readme = "README.md"
 license = { text = "LGPL-3.0-or-later" }
 requires-python = ">=3.12"
