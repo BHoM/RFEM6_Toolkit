@@ -33,6 +33,7 @@ using BH.Engine.Base;
 using BH.Engine.Geometry;
 
 using BH.oM.Adapters.RFEM6.Fragments;
+using BH.oM.Adapters.RFEM6.Fragments.Enums;
 using BH.oM.Adapters.RFEM6.IntermediateDatastructure.Geometry;
 using BH.Engine.Adapters.RFEM6;
 using StructureCore = Dlubal.Api.Rfem.StructureCore;
@@ -78,6 +79,9 @@ namespace BH.Adapter.RFEM6
             {
                 rfMember.RotationHelpNode = helpNodeNo;
                 rfMember.RotationSpecificationType = StructureCore.Member.Types.RotationSpecificationType.ToNode;
+                rfMember.RotationPlaneType = memberData.RotationPlane == MemberRotationPlane.XZ
+                    ? StructureCore.Member.Types.RotationPlaneType.RotationPlaneXz
+                    : StructureCore.Member.Types.RotationPlaneType.RotationPlaneXy;
                 rfMember.IsRotated = true;
                 return;
             }

@@ -24,6 +24,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using BH.oM.Base;
 using BH.oM.Structure.Elements;
+using BH.oM.Adapters.RFEM6.Fragments.Enums;
 
 namespace BH.oM.Adapters.RFEM6.Fragments
 {
@@ -35,6 +36,9 @@ namespace BH.oM.Adapters.RFEM6.Fragments
 
         [Description("Node RFEM uses to orient the member when the rotation is defined by a help node rather than an angle.")]
         public virtual Node RotationHelpNode { get; set; } = null;
+
+        [Description("Local plane of the member that contains the rotation help node: XY points the local y-axis at it, XZ the local z-axis. Only used with a help node.")]
+        public virtual MemberRotationPlane RotationPlane { get; set; } = MemberRotationPlane.XY;
 
         [Description("Nodes RFEM places along the member, between its ends. These are not extra bar ends, and each node keeps its own support.")]
         public virtual List<Node> NodesOnMember { get; set; } = new List<Node>();
