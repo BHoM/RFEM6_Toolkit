@@ -19,6 +19,10 @@
  * You should have received a copy of the GNU Lesser General Public License     
  * along with this code. If not, see <https://www.gnu.org/licenses/lgpl-3.0.html>.      
  */
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
 using BH.Adapter.RFEM6;
 using BH.Engine.Base;
 using BH.oM.Analytical.Elements;
@@ -106,11 +110,11 @@ namespace RFEM_Toolkit_Test.Elements
 
 
 
-        //[TearDown]
-        //public void TearDown()
-        //{
-        //    adapter.Wipeout();
-        //}
+        [TearDown]
+        public void TearDown()
+        {
+            RFEM6TestCleanup.WipeModel(adapter);
+        }
 
         [Test]
         public void PushPullPanel()
@@ -118,12 +122,12 @@ namespace RFEM_Toolkit_Test.Elements
 
             //adapter.Push(new List<Panel>() { panel1});
 
-            //// Pull it
+            // / Pull it
             FilterRequest panelFilter = new FilterRequest() { Type = typeof(Panel) };
             var panelPulled = adapter.Pull(panelFilter).ToList();
             Panel pp = (Panel)panelPulled[0];
 
-            //// Check
+            // / Check
             //Assert.IsNotNull(pp);
             //Assert.IsTrue(comparer.Equals(pp, panel1));
         }
