@@ -7,7 +7,7 @@
     <AssemblyName>RFEM6_Adapter</AssemblyName>
     <RootNamespace>BH.Adapter.RFEM6</RootNamespace>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    <FileVersion>10.0.0.0</FileVersion>
+    <FileVersion>10.1.0.0</FileVersion>
     <BaseOutputPath>..\Build\</BaseOutputPath>
     <Configurations>Debug;Release</Configurations>
     <DefineConstants>$(DefineConstants);RFEM6_Base</DefineConstants>
