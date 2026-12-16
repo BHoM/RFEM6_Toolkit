@@ -128,9 +128,6 @@ namespace BH.Adapter.RFEM6
         [Input("active", "Set to true to activate the adapter and establish a connection to RFEM6.")]
         [Input("apiKeyName", "Optional name of an API key entry in %LocalAppData%\\Dlubal\\api\\config.ini. Leave empty to use the config.ini 'default' entry.")]
         [Output("adapter", "The created RFEM6 adapter configured for the Dlubal API II. Searches ports 9000 to 9010 for a running RFEM6.")]
-        [PreviousVersion("10.0", "BH.Adapter.RFEM6.RFEM6Adapter(System.String, System.Boolean)")]
-        [PreviousVersion("10.0", "BH.Adapter.RFEM6.RFEM6AdapterV12_11(System.String, System.Boolean)")]
-        [PreviousVersion("10.0", "BH.Adapter.RFEM6.RFEM6AdapterV8_2(System.String, System.Boolean)")]
         public RFEM6Adapter(string filePath = "", bool active = false, string apiKeyName = "")
             : this(filePath, active, apiKeyName, 0)
         {

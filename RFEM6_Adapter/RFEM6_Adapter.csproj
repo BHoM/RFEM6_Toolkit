@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <AssemblyVersion>10.0.0.0</AssemblyVersion>
@@ -17,12 +16,10 @@
     <PackageReference Include="Dlubal.Api.NetFramework" Version="2.15.7" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
   </ItemGroup>
-
 	<ItemGroup>
 		<ProjectReference Include="..\RFEM6_Engine\RFEM6_Engine.csproj" />
 		<ProjectReference Include="..\RFEM6_oM\RFEM6_oM.csproj" />
 	</ItemGroup>
-
 	<ItemGroup>
 		<Reference Include="Adapter_Engine">
 			<HintPath>$(ProgramData)\BHoM\Assemblies\Adapter_Engine.dll</HintPath>
@@ -125,7 +122,6 @@
 			<Private>false</Private>
 		</Reference>
 	</ItemGroup>
-
 	<Target Name="EnsureConfigurationRestore"
 	        BeforeTargets="ResolvePackageAssets"
 	        Condition="'$(DesignTimeBuild)' != 'true' And '$(BuildingInsideVisualStudio)' != 'true'">
@@ -134,10 +130,8 @@
 		<Exec Command="&quot;$(MSBuildToolsPath)\MSBuild.exe&quot; &quot;$(MSBuildProjectFullPath)&quot; /t:Restore /p:Configuration=$(Configuration) /v:q /nologo"
 		      Condition="'$(MSBuildRuntimeType)' == 'Full'" />
 	</Target>
-
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
 		<Exec Command="xcopy &quot;$(TargetDir)$(TargetFileName)&quot;  &quot;C:\ProgramData\BHoM\Assemblies&quot; /Y" />
 		<Exec Command="xcopy &quot;$(TargetDir)*.dll&quot;  &quot;C:\ProgramData\BHoM\Assemblies\RFEM6_Client\&quot; /Y" />
 	</Target>
-
 </Project>
