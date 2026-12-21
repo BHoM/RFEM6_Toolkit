@@ -6,7 +6,7 @@
 		<Description>https://github.com/BHoM/RFEM6_Toolkit</Description>
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
-		<FileVersion>10.0.0.0</FileVersion>
+		<FileVersion>10.1.0.0</FileVersion>
 		<RunPostBuildEvent>Never</RunPostBuildEvent>
 	</PropertyGroup>
 
